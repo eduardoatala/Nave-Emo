@@ -1,0 +1,302 @@
+{
+  "version": 2,
+  "fuente": "Ask and It Is Given (Esther y Jerry Hicks), fuente primaria; Cuaderno de trabajo de Pide y se te dara, fuente secundaria. Rangos verificados con ambos (ver Doc/Cotejo_original.md); los textos de los pasos son resumenes propios, no citas.",
+  "niveles": [
+    {"n":1,"nombre":"Alegría / Conocimiento / Poder Personal / Libertad / Amor / Apreciación","original":"Joy/Knowledge/Empowerment/Freedom/Love/Appreciation"},
+    {"n":2,"nombre":"Pasión","original":"Passion"},
+    {"n":3,"nombre":"Entusiasmo / Ilusión / Felicidad","original":"Enthusiasm/Eagerness/Happiness"},
+    {"n":4,"nombre":"Expectativas Positivas / Creencia","original":"Positive Expectation/Belief"},
+    {"n":5,"nombre":"Optimismo","original":"Optimism"},
+    {"n":6,"nombre":"Esperanza","original":"Hopefulness"},
+    {"n":7,"nombre":"Satisfacción","original":"Contentment"},
+    {"n":8,"nombre":"Aburrimiento","original":"Boredom"},
+    {"n":9,"nombre":"Pesimismo","original":"Pessimism"},
+    {"n":10,"nombre":"Frustración / Irritación / Impaciencia","original":"Frustration/Irritation/Impatience"},
+    {"n":11,"nombre":"Agobio","original":"Overwhelment"},
+    {"n":12,"nombre":"Decepción","original":"Disappointment"},
+    {"n":13,"nombre":"Dudas","original":"Doubt"},
+    {"n":14,"nombre":"Inquietud","original":"Worry"},
+    {"n":15,"nombre":"Culpabilidad","original":"Blame"},
+    {"n":16,"nombre":"Desánimo","original":"Discouragement"},
+    {"n":17,"nombre":"Ira","original":"Anger"},
+    {"n":18,"nombre":"Venganza","original":"Revenge"},
+    {"n":19,"nombre":"Odio / Rabia","original":"Hatred/Rage"},
+    {"n":20,"nombre":"Celos","original":"Jealousy"},
+    {"n":21,"nombre":"Inseguridad / Remordimientos / Falta de autoestima","original":"Insecurity/Guilt/Unworthiness"},
+    {"n":22,"nombre":"Temor / Desconsuelo / Depresión / Desesperación / Impotencia","original":"Fear/Grief/Depression/Despair/Powerlessness"}
+  ],
+  "etiquetas": {
+    "dinero": ["dinero","plata","guita","deuda","deudas","sueldo","cuenta","cuentas","factura","facturas","pago","pagos","ahorro","prosperidad","economía"],
+    "salud": ["salud","enfermedad","dolor","diagnóstico","médico","cuerpo","síntoma"],
+    "cuerpo": ["cuerpo","peso","dieta","imagen","físico"],
+    "relaciones": ["pareja","relación","amigo","amiga","familia","hijo","hija","madre","padre","jefe","compañero","compañera"],
+    "trabajo": ["trabajo","cliente","reunión","proyecto","oficina","empleo","laburo"],
+    "orden": ["orden","desorden","casa","tiempo","organizar","cosas"],
+    "agobio": ["agobio","tareas","pendientes","tiempo","estrés"],
+    "suenos": ["sueño","sueños","pesadilla","dormir"]
+  },
+  "procesos": [
+    {
+      "id":"aprecio","numero":1,"nombre":"Un torrente de apreciación","original":"The Rampage of Appreciation",
+      "min":1,"max":5,"minutos":10,"fuente":"Original, p. 67; Cuaderno, p. 29","temas":[],
+      "resumen":"Fijar la atención en algo que te gusta hasta que la sensación crezca, y encadenar otra cosa, y otra.",
+      "pasos":[
+        {"tipo":"info","texto":"Mirá a tu alrededor y elegí algo que te agrade sin esfuerzo. Pensá en lo lindo, útil o valioso que es y quedate ahí hasta que la sensación se haga más fuerte. Recién entonces pasá a otra cosa. Buscá cosas fáciles de apreciar: no se trata de mirar lo que molesta."},
+        {"tipo":"lista","key":"aprecios","n":6,"prompt":"Algo que aprecio y por qué"},
+        {"tipo":"temporizador","segundos":60,"texto":"Quedate un minuto con la sensación de lo que escribiste."},
+        {"tipo":"info","texto":"Si en lugar de sentirte mejor te incomodó, el libro recomienda dejarlo y probar un proceso de número mayor."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"caja","numero":2,"nombre":"La caja mágica de creación","original":"The Magical Creation Box",
+      "min":1,"max":5,"minutos":10,"fuente":"Original, p. 70; Cuaderno, p. 37","temas":[],
+      "resumen":"Una caja donde vas guardando lo que querés en tu vida, bajo el lema «Lo que contiene esta caja ¡EXISTE!».",
+      "frecuencia":"Práctica continua: sumá cosas cada vez que veas algo que te guste.",
+      "pasos":[
+        {"tipo":"info","texto":"Esta es tu caja de creación. En la tapa dice: «Lo que contiene esta caja ¡EXISTE!». Cada vez que veas algo que te gustaría vivir o tener (un lugar, un objeto, una forma de vincularte), describilo y guardalo acá. Al guardarlo, decite la frase de la tapa. Si tenés una caja física con recortes, esta sirve de registro."},
+        {"tipo":"registro","key":"caja","prompt":"Lo que guardo hoy en la caja","campos":[{"k":"deseo","etiqueta":"Qué es","tipo":"texto"},{"k":"detalle","etiqueta":"Cómo es, en detalle","tipo":"texto"}]},
+        {"tipo":"info","texto":"Si algo de lo que guardaste te dio una punzada de «no lo tengo», no pasa nada: es una señal de resistencia. Lo que entra sin esa punzada suele llegar más rápido."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"taller","numero":3,"nombre":"El taller creativo","original":"The Creative Workshop",
+      "min":1,"max":5,"minutos":20,"fuente":"Original, p. 72; Cuaderno, p. 43","temas":["cuerpo","relaciones","trabajo"],
+      "resumen":"Cuatro temas centrales de tu vida: qué querés en cada uno y por qué lo querés.",
+      "frecuencia":"Una vez por semana durante un mes; después, una vez por mes.",
+      "pasos":[
+        {"tipo":"info","texto":"Vas a recorrer cuatro temas: tu cuerpo, tu casa, tus relaciones y tu trabajo. En cada uno anotá lo que te salga espontáneamente, sin esforzarte por completar. Después, por cada deseo, escribí por qué lo querés. Pensar en el por qué afloja la resistencia; pensar en cuándo, cómo o quién suele agregarla, así que dejalo de lado."},
+        {"tipo":"porques","key":"cuerpo","prompt":"Mi cuerpo: lo que deseo","n":3},
+        {"tipo":"porques","key":"casa","prompt":"Mi casa: lo que deseo","n":3},
+        {"tipo":"porques","key":"relaciones","prompt":"Mis relaciones (la más importante ahora): lo que deseo","n":3},
+        {"tipo":"porques","key":"trabajo","prompt":"Mi trabajo: lo que deseo","n":3},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"realidad","numero":4,"nombre":"La realidad virtual","original":"Virtual Reality",
+      "min":1,"max":8,"minutos":10,"fuente":"Original, p. 76; Cuaderno, p. 55","temas":[],
+      "resumen":"Dirigir en tu mente una escena placentera con todos sus detalles, sentirte bien en ella y salir.",
+      "pasos":[
+        {"tipo":"info","texto":"Sos el director de una escena que te hace sentir bien. Puede ser un lugar que conocés, que viste o que inventás. Importante: no la uses para arreglar algo que ya existe; creala directamente como querés que sea."},
+        {"tipo":"texto","key":"lugar","prompt":"¿Dónde transcurre? ¿Adentro o afuera?","placeholder":"Ej.: una playa de arena blanca"},
+        {"tipo":"texto","key":"ambiente","prompt":"¿Qué hora es, cómo está el aire, qué temperatura hace, cómo estás vestido?"},
+        {"tipo":"texto","key":"quien","prompt":"¿Hay alguien con vos? (solo personas con las que te sentís a gusto)"},
+        {"tipo":"texto","key":"animo","prompt":"¿En qué estado de ánimo están? ¿Se ríen, están en silencio?"},
+        {"tipo":"texto","key":"dialogo","prompt":"Un diálogo breve que suceda en la escena"},
+        {"tipo":"info","texto":"Cuando llegues al punto en que te sentís realmente bien, salí de la escena. Si te quedás mucho, la mente empieza a querer corregir cosas."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"prosperidad","numero":5,"nombre":"El juego de la prosperidad","original":"The Prosperity Game",
+      "min":1,"max":16,"minutos":10,"fuente":"Original, p. 80; Cuaderno, p. 65","temas":["dinero"],
+      "resumen":"Una cuenta imaginaria: el día 1 depositás 1.000, el día 2, 2.000, y así; cada día lo gastás describiendo las compras.",
+      "frecuencia":"Práctica diaria, tanto tiempo como quieras.",
+      "pasos":[
+        {"tipo":"info","texto":"Hoy es el día {dia} del juego: tu depósito imaginario es de {dia*1000}. Gastalo describiendo con detalle qué comprás (no solo «ropa», sino «unas zapatillas que me encantan»). Tratá de gastarlo todo: mañana el depósito es mayor. El beneficio es estirar la imaginación, que con los días va a tener que esforzarse."},
+        {"tipo":"registro","key":"cheques","prompt":"Cheques de hoy","presupuestoPorDia":1000,"total":"monto","campos":[{"k":"compra","etiqueta":"Para qué","tipo":"texto"},{"k":"monto","etiqueta":"Monto","tipo":"numero"}]},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"meditacion","numero":6,"nombre":"El proceso de meditación","original":"The Process of Meditation",
+      "min":1,"max":22,"minutos":15,"fuente":"Original, p. 82; Cuaderno, p. 71","temas":[],
+      "resumen":"Aquietar la mente con la respiración: sin pensamientos no hay resistencia.",
+      "pasos":[
+        {"tipo":"info","texto":"Sentate o acostate en un lugar tranquilo, con ropa cómoda, donde nadie te interrumpa. Cerrá los ojos. Inspirá despacio y disfrutá de soltar el aire. Cuando aparezca un pensamiento, no lo sigas: volvé a la respiración. Podés contar las respiraciones o escuchar un sonido suave. No hace falta pensar en lo que querés."},
+        {"tipo":"temporizador","segundos":900,"texto":"Quince minutos de respiración. Si la mente se va, volvé sin retarte."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"suenos","numero":7,"nombre":"Evaluar los sueños","original":"Evaluating Dreams",
+      "min":1,"max":22,"minutos":5,"fuente":"Original, p. 86; Cuaderno, p. 81","temas":["suenos"],
+      "resumen":"Al despertar, registrar el sueño y sobre todo cómo te sentías en él: muestra hacia dónde apuntan tus pensamientos.",
+      "pasos":[
+        {"tipo":"info","texto":"Al acostarte, decite: «Quiero dormir bien y despertarme descansado. Si hay algo importante en mis sueños, lo voy a recordar». Al despertar, antes de levantarte, preguntate si recordás algo. Lo que más importa no son los detalles sino cómo te sentías."},
+        {"tipo":"texto","key":"escena","prompt":"¿Dónde transcurría y quiénes estaban?"},
+        {"tipo":"texto","key":"accion","prompt":"¿Qué hacías vos y qué hacían los demás?"},
+        {"tipo":"nivel","key":"emocion","prompt":"¿Qué emoción de la escala se parece más a lo que sentías en el sueño?"},
+        {"tipo":"info","texto":"Un sueño agradable indica que tus pensamientos sobre ese tema apuntan a lo que querés. Uno desagradable es un aviso a tiempo, no una condena. Si querés cambiar esa emoción, el libro sugiere seguir con «Ascender por la Escala Emocional»."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"aspectos","numero":8,"nombre":"El libro de los aspectos positivos","original":"The Book of Positive Aspects",
+      "min":1,"max":10,"minutos":20,"fuente":"Original, p. 89; Cuaderno, p. 89","temas":["relaciones"],
+      "resumen":"Por cada persona o cosa, responder qué te gusta, por qué la querés y cuáles son sus aspectos positivos.",
+      "pasos":[
+        {"tipo":"info","texto":"Empezá por alguien o algo que siempre te haga sentir bien: una mascota, un amigo, un lugar. Respondé tres preguntas: ¿qué me gusta de vos?, ¿por qué te quiero tanto?, ¿cuáles son tus aspectos positivos? Escribí lo que fluya, sin forzar. Con práctica podés hacerlo con un tema que hoy no te cae bien."},
+        {"tipo":"porques","key":"sujetos","prompt":"Sujeto (alguien o algo) y sus aspectos positivos","n":3,"etiquetaItem":"Sujeto","etiquetaPorque":"Qué me gusta, por qué lo quiero, sus aspectos positivos"},
+        {"tipo":"info","texto":"Releé lo que escribiste y disfrutalo."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"guion","numero":9,"nombre":"Escribir el guión","original":"Scripting",
+      "min":2,"max":6,"minutos":15,"fuente":"Original, p. 92; Cuaderno, p. 97","temas":[],
+      "resumen":"Escribir, como si fueras guionista, lo que querés que pase, con todos los detalles.",
+      "pasos":[
+        {"tipo":"info","texto":"Imaginá que todo lo que escribas va a pasar tal cual. Vos sos el protagonista: no mires la escena de afuera. Hacelo en tono de juego, sin tomártelo demasiado en serio; así no se activan las dudas."},
+        {"tipo":"texto","key":"personajes","prompt":"¿Quiénes son los personajes principales además de vos?"},
+        {"tipo":"texto","key":"guion","prompt":"La escena, en presente y con detalles: qué pasa, qué se dice, cómo te sentís","placeholder":"Ej.: Entro a la reunión y..."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"tapete","numero":10,"nombre":"El proceso del tapete","original":"The Place Mat Process",
+      "min":2,"max":11,"minutos":10,"fuente":"Original, p. 94; Cuaderno, p. 101","temas":["agobio","trabajo"],
+      "resumen":"Dividir la lista de pendientes en lo que hacés vos hoy y lo que le dejás al Universo.",
+      "pasos":[
+        {"tipo":"info","texto":"Revisá tu lista de pendientes. De un lado anotá solo lo que es preciso que hagas hoy y que querés hacer. Todo lo demás, lo de hoy, lo de dentro de un año o de diez, va del otro lado: lo que te gustaría que hiciera el Universo. Notá el alivio a medida que pasás cosas a la derecha."},
+        {"tipo":"columnas","key":"tapete","izq":"Cosas que debo hacer hoy","der":"Cosas que me gustaría que hiciera el Universo","n":6},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"segmento","numero":11,"nombre":"Crear segmentos","original":"Segment Intending",
+      "min":4,"max":11,"minutos":4,"fuente":"Original, p. 96; Cuaderno, p. 107","temas":["trabajo"],
+      "resumen":"Antes de entrar en un tramo del día, definir qué querés de él y cómo querés sentirte.",
+      "pasos":[
+        {"tipo":"info","texto":"Cada vez que cambia tu intención empieza un segmento nuevo: suena el teléfono, subís al auto, alguien entra. Antes de entrar, frená un momento y decí: «Esto es lo que deseo de este período. Lo deseo y lo espero». Funciona mejor si ya te sentís bien. Si el segmento trae algo que te desagrada, el libro recomienda usar antes un proceso del 13 al 22."},
+        {"tipo":"texto","key":"segmento","prompt":"¿Qué segmento empieza ahora?","placeholder":"Ej.: reunión con el cliente, viaje en auto, almuerzo"},
+        {"tipo":"lista","key":"quiero","n":3,"prompt":"Lo que más deseo de este segmento"},
+        {"tipo":"texto","key":"sentir","prompt":"¿Cómo quiero sentirme mientras dura?"},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"estupendo","numero":12,"nombre":"Sería estupendo que...","original":"Wouldn't It Be Nice If...?",
+      "min":4,"max":16,"minutos":5,"fuente":"Original, p. 99; Cuaderno, p. 115","temas":[],
+      "resumen":"Decir lo que querés empezando por «Sería estupendo que...»: suaviza el deseo y le saca la presión.",
+      "pasos":[
+        {"tipo":"info","texto":"«Quiero que pase esto» suele activar también «y todavía no pasó». «Sería estupendo que...» dice lo mismo con mucha menos presión. Escribí frases suaves, sin plazos ni exigencias. No esperes resultados inmediatos."},
+        {"tipo":"lista","key":"frases","n":6,"prompt":"Sería estupendo que...","prefijo":"Sería estupendo que..."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"mejor","numero":13,"nombre":"¿Qué pensamiento hace que te sientas mejor?","original":"Which Thought Feels Better?",
+      "min":4,"max":17,"minutos":10,"fuente":"Original, p. 101; Cuaderno, p. 121","temas":[],
+      "resumen":"Escribir pensamientos sobre el tema de a uno y notar si cada uno te hace sentir mejor, igual o peor.",
+      "pasos":[
+        {"tipo":"info","texto":"Hacelo a solas: nadie más sabe qué pensamiento te alivia. Primero describí cómo te sentís ahora con el tema; podés contar qué pasó, pero lo importante es cómo te sentís."},
+        {"tipo":"lista","key":"ahora","n":3,"prompt":"Cómo me siento ahora con este tema"},
+        {"tipo":"info","texto":"Ahora decite: «Voy a centrarme en pensamientos sobre esto que me hagan sentir mejor». Escribí pensamientos de a uno y, para cada uno, marcá si te sentís mejor, igual o peor que al empezar. No hay respuestas correctas."},
+        {"tipo":"calificar","key":"pensamientos","prompt":"Un pensamiento sobre el tema","min":5},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"ordenar","numero":14,"nombre":"Ordenarlo todo para obtener mayor claridad","original":"The Process of Clearing Clutter for Clarity",
+      "min":4,"max":17,"minutos":30,"fuente":"Original, p. 104; Cuaderno, p. 129","temas":["orden"],
+      "resumen":"Despejar un ambiente guardando en cajas numeradas lo que no usás ahora, con un registro de qué hay en cada caja.",
+      "frecuencia":"Por habitación, cuando quieras. Revisá las cajas cada algunas semanas.",
+      "pasos":[
+        {"tipo":"info","texto":"Usá cajas iguales con tapa y numeralas. Mirá un objeto y preguntate: «¿Es importante para mi experiencia inmediata?». Si sí, queda donde está. Si no, va a una caja y lo anotás acá con su número. No hace falta ordenar todo ni decidir qué tirar: lo anotado se encuentra cuando haga falta."},
+        {"tipo":"registro","key":"inventario","prompt":"Objeto guardado","buscar":true,"campos":[{"k":"objeto","etiqueta":"Objeto","tipo":"texto"},{"k":"caja","etiqueta":"Caja n.º","tipo":"numero"}]},
+        {"tipo":"info","texto":"Cuando una caja pase semanas sin que necesites nada de ella, podés sacarla de casa o regalar lo que tiene."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"cartera","numero":15,"nombre":"El proceso de la cartera","original":"The Wallet Process",
+      "min":6,"max":16,"minutos":3,"fuente":"Original, p. 107; Cuaderno, p. 135","temas":["dinero"],
+      "resumen":"Llevar un billete de 100 en la billetera y «gastarlo» mentalmente muchas veces al día.",
+      "frecuencia":"Práctica diaria: registrá cada gasto mental cuando lo hagas.",
+      "pasos":[
+        {"tipo":"info","texto":"Llevá un billete de 100 (en tu moneda) en la billetera y no lo gastes. Cada vez que veas algo que te guste, pensá: «Podría comprarlo». Gastarlo veinte veces en la mente se siente como haber gastado veinte veces más. Anotá acá esos gastos mentales."},
+        {"tipo":"registro","key":"gastos","prompt":"Podría comprar...","campos":[{"k":"cosa","etiqueta":"Qué podría comprar","tipo":"texto"}]},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"pivotar","numero":16,"nombre":"Pivotar","original":"Pivoting",
+      "min":8,"max":17,"minutos":3,"fuente":"Original, p. 109; Cuaderno, p. 141","temas":[],
+      "resumen":"Cuando notás que te sentís mal, preguntarte: «Ya sé lo que no quiero, ¿qué es lo que quiero?».",
+      "pasos":[
+        {"tipo":"info","texto":"La emoción negativa avisa que estás mirando la punta del palo que no querés. No te retes: usala para aclarar el deseo."},
+        {"tipo":"texto","key":"noquiero","prompt":"¿Qué es lo que no quiero?"},
+        {"tipo":"texto","key":"quiero","prompt":"Ahora ya sé lo que no quiero. ¿Qué es lo que quiero?"},
+        {"tipo":"texto","key":"sentir","prompt":"¿Cómo me sentiría si eso pasara?"},
+        {"tipo":"info","texto":"Si no te sale nada, alcanza con decir: «Lo que quiero es sentirme bien». Un pensamiento lleva a otro. Pivotar se practica a lo largo del día, segmento tras segmento."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"rueda","numero":17,"nombre":"La rueda de la concentración","original":"The Focus Wheel Process",
+      "min":8,"max":17,"minutos":15,"fuente":"Original, p. 112; Cuaderno, p. 149","temas":[],
+      "resumen":"Poner en el centro cómo querés sentirte y rodearlo de 12 frases generales que ya puedas creer.",
+      "pasos":[
+        {"tipo":"info","texto":"Cerrá los ojos y pensá en lo que pasó y te generó la emoción negativa. Identificá con exactitud lo que no querés, y después lo que sí querés, dicho como sensación: «Me siento ... y quiero sentirme ...»."},
+        {"tipo":"texto","key":"noquiero","prompt":"¿Qué es lo que no querés? (cómo te sentís)","placeholder":"Ej.: me siento engañado"},
+        {"tipo":"texto","key":"quiero","prompt":"¿Cómo querés sentirte? Va al centro de la rueda.","placeholder":"Ej.: quiero sentirme respetado"},
+        {"tipo":"info","texto":"Alrededor vas a escribir 12 frases, como en las horas de un reloj. Tienen que ser generales y creíbles: si una es demasiado específica o lejana, sentís que te tira de la rueda; borrala y probá una más suave. Quedate unos 17 segundos con cada frase que sí encaja."},
+        {"tipo":"rueda","key":"rueda","centro":"quiero","n":12},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"sensaciones","numero":18,"nombre":"Buscar nuevas sensaciones","original":"Finding the Feeling-Place",
+      "min":9,"max":17,"minutos":10,"fuente":"Original, p. 116; Cuaderno, p. 161","temas":["dinero","trabajo","relaciones","cuerpo"],
+      "resumen":"Recordar o imaginar que lo que querés ya se cumplió y sentir sus detalles, en lugar de la falta.",
+      "pasos":[
+        {"tipo":"info","texto":"Las palabras alegres no sirven si no te sentís alegre: lo que cuenta es la sensación. La idea es sentirte como te sentirías si ya tuvieras lo que querés, no como te sentís sin tenerlo."},
+        {"tipo":"texto","key":"deseo","prompt":"¿Qué querés que cambie?"},
+        {"tipo":"texto","key":"escena","prompt":"Recordá una época en que ya lo tenías, o imaginá que ya se cumplió. Describí detalles concretos.","placeholder":"Ej.: pago la tarjeta y ni lo noto..."},
+        {"tipo":"lista","key":"sensaciones","n":4,"prompt":"Qué siento en esa escena"},
+        {"tipo":"temporizador","segundos":90,"texto":"Quedate en esa sensación un momento."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"deudas","numero":19,"nombre":"Libérate de tu resistencia para no endeudarte","original":"Releasing Resistance to Become Free of Debt",
+      "min":10,"max":22,"minutos":10,"fuente":"Original, p. 118; Cuaderno, p. 165","temas":["dinero"],
+      "resumen":"Un cuaderno con una columna por pago mensual y el compromiso de cumplir todos, pagando el doble del más chico.",
+      "frecuencia":"Práctica continua: actualizá cada vez que llegue una factura.",
+      "aviso":"Es un ejercicio sobre cómo te sentís con el dinero, no un consejo financiero.",
+      "pasos":[
+        {"tipo":"info","texto":"Afirmación del cuaderno: «Deseo cumplir mi promesa con respecto a todas mis obligaciones financieras, y en algunos casos incluso pagaré el doble de lo que debo». Anotá cada pago mensual, del más grande al más chico, con su cuota y su saldo pendiente. Cuando pagues el más chico, pagá el doble de la cuota y actualizá el saldo."},
+        {"tipo":"registro","key":"columnas","prompt":"Pago mensual","campos":[{"k":"concepto","etiqueta":"Concepto","tipo":"texto"},{"k":"cuota","etiqueta":"Cuota mensual","tipo":"numero"},{"k":"saldo","etiqueta":"Saldo pendiente","tipo":"numero"}]},
+        {"tipo":"info","texto":"Notá el orgullo de cumplir tu palabra: eso es lo que cambia la vibración. Cuando aparezca dinero extra, aplicalo a la columna más chica hasta saldarla."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"gerente","numero":20,"nombre":"Delegar en el gerente","original":"Turning It Over to the Manager",
+      "min":10,"max":17,"minutos":5,"fuente":"Original, p. 121; Cuaderno, p. 173","temas":["agobio","trabajo"],
+      "resumen":"Tratar a la Ley de Atracción como un gerente eficiente: vos decidís qué querés y le delegás el cómo.",
+      "pasos":[
+        {"tipo":"info","texto":"Imaginá que tenés una gran empresa y un gerente excelente que se ocupa de todo lo que le pidas, con precisión y como a vos te gusta. Ese gerente existe y trabaja para vos. Tu tarea es identificar lo que querés y confiar en que se ocupe; vos actuás cuando te sentís inspirado."},
+        {"tipo":"lista","key":"encargos","n":5,"prompt":"Le encargo al gerente que..."},
+        {"tipo":"texto","key":"inspirado","prompt":"¿Hay algo que te den ganas de hacer a vos, con gusto? (acción inspirada)"},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"salud","numero":21,"nombre":"Reivindicar tu estado natural de salud","original":"Reclaiming One's Natural State of Health",
+      "min":10,"max":22,"minutos":15,"fuente":"Original, p. 122; Cuaderno, p. 177","temas":["salud","cuerpo"],
+      "resumen":"Quince minutos acostado: leer despacio frases sobre el bienestar natural del cuerpo y después solo respirar.",
+      "aviso":"Este ejercicio busca alivio y calma. No reemplaza la consulta ni el tratamiento médico.",
+      "pasos":[
+        {"tipo":"info","texto":"Acostate en el lugar más cómodo que tengas, en un momento en que nadie te interrumpa. Leé despacio estas frases:\n• Es natural que mi cuerpo esté sano.\n• Aunque yo no sepa qué hacer, mi cuerpo lo sabe.\n• Mis células saben cómo encontrar su equilibrio.\n• No necesito entender la causa ni explicar lo que me pasa.\n• No necesito apurarme a resolverlo.\n• El bienestar es natural en mí.\n• Estoy en buenas manos.\n• Mi única tarea es relajarme y respirar.\n• Puedo hacerlo, y con facilidad."},
+        {"tipo":"info","texto":"Si sentís dolor, sumá: «Esta sensación indica que mi cuerpo está pidiendo energía y la está recibiendo. Me relajo, porque entiendo que viene una mejora»."},
+        {"tipo":"temporizador","segundos":900,"texto":"Respirá tan profundo como te resulte cómodo, sin forzar. No trates de que pase nada: relajate, respirá y dejá que suceda."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"escala","numero":22,"nombre":"Ascender por la Escala Emocional","original":"Moving Up the Emotional Scale",
+      "min":17,"max":22,"minutos":10,"fuente":"Original, p. 126; Cuaderno, p. 187","temas":[],
+      "resumen":"Desde muy abajo, escribir pensamientos que den un poco de alivio y ubicar qué emoción expresa cada uno.",
+      "pasos":[
+        {"tipo":"info","texto":"La meta no es sentirse bien enseguida sino encontrar algo un poco menos pesado. Desde la impotencia, la culpa o la ira pueden ser un alivio real, aunque no parezcan «buenas». Escribí un pensamiento sobre el tema, decí en voz alta si querés, y después ubicá qué emoción expresa. Buscá que cada uno alivie un poco más que el anterior."},
+        {"tipo":"escalon","key":"frases","rondas":8},
+        {"tipo":"info","texto":"Si la emoción es intensa o viene de hace mucho, subir puede llevar días: un escalón por día ya es avanzar. Mañana podés seguir desde donde quedaste."},
+        {"tipo":"reevaluar"}
+      ]
+    }
+  ]
+}

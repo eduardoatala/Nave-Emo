@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escala emocional</title>
+<meta name="claude:search" content="App personal para el celular basada en una escala de 22 emociones. Elegís cómo te sentís sobre un tema, la app recomienda ejercicios según el rango de la escala, te guía paso a paso y registra cuánto subiste. Incluye historial y un catálogo de procesos editable en JSON. Parecida a un diario emocional o a un rastreador de ánimo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#13141c);--card:light-dark(#fff,#1d1f2a);--ink:light-dark(#1b1c24,#eceaf2);--mut:light-dark(#62646f,#a4a6b4);--line:light-dark(#e4e2dc,#2e3040);--acc:light-dark(#0b7f77,#4fd1c5);--accink:light-dark(#fff,#0b1a19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}h1{font-size:clamp(30px,7vw,44px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px}
+textarea{min-height:88px;resize:vertical}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 96px}
+.mut{color:var(--mut)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav{max-width:720px;margin:0 auto;display:flex;gap:6px;padding:8px 16px}
+nav button{flex:1;border:0;background:none;font-weight:600;color:var(--mut)}
+nav button[aria-current=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc);border-radius:0}
+</style>
+<header><nav>
+<button data-vista="inicio" aria-current="true">Ahora</button>
+<button data-vista="historial">Historial</button>
+<button data-vista="catalogo">Catálogo</button>
+</nav></header>
+
+<style>
+.escala{display:grid;gap:4px;margin:12px 0 20px}
+.niv{display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:10px;padding:6px 12px;min-height:44px;background:var(--card);border-left:10px solid var(--c)}
+.niv b{width:2ch;color:var(--mut);font-weight:600}
+.niv[aria-pressed=true]{background:var(--c);color:#fff;font-weight:600}.niv[aria-pressed=true] b{color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+.rec{display:grid;gap:6px}
+.chip{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-right:6px}
+.chip.prov{border-color:#c98a00;color:#a06d00}
+.aviso{border-left:6px solid #c0392b}
+.meta{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:var(--acc)}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fila>*{flex:1 1 140px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.pasos{display:flex;gap:4px;margin:8px 0 16px}.pasos i{flex:1;height:6px;border-radius:3px;background:var(--line)}.pasos i.on{background:var(--acc)}
+.rueda{display:block;margin:8px auto;width:min(280px,80vw)}
+.timer{font-size:52px;font-weight:800;text-align:center;margin:12px 0}
+.bar{height:10px;border-radius:5px;background:var(--acc)}
+.hist{display:grid;gap:8px}
+.delta{font-weight:800}.up{color:var(--acc)}.down{color:#c0392b}
+pre{overflow-x:auto}
+</style>
+<main class="wrap" id="app"></main>
+
+<script type="application/json" id="catalogo">
+{
+  "version": 1,
+  "niveles": [
+    {"n":1,"nombre":"Alegría / Conocimiento / Empoderamiento / Libertad / Amor / Aprecio"},
+    {"n":2,"nombre":"Pasión"},
+    {"n":3,"nombre":"Entusiasmo / Ansia / Felicidad"},
+    {"n":4,"nombre":"Expectativa positiva / Creencia"},
+    {"n":5,"nombre":"Optimismo"},
+    {"n":6,"nombre":"Esperanza"},
+    {"n":7,"nombre":"Satisfacción"},
+    {"n":8,"nombre":"Aburrimiento"},
+    {"n":9,"nombre":"Pesimismo"},
+    {"n":10,"nombre":"Frustración / Irritación / Impaciencia"},
+    {"n":11,"nombre":"Agobio"},
+    {"n":12,"nombre":"Decepción"},
+    {"n":13,"nombre":"Duda"},
+    {"n":14,"nombre":"Preocupación"},
+    {"n":15,"nombre":"Culpar a otros"},
+    {"n":16,"nombre":"Desánimo"},
+    {"n":17,"nombre":"Enojo"},
+    {"n":18,"nombre":"Venganza"},
+    {"n":19,"nombre":"Odio / Furia"},
+    {"n":20,"nombre":"Celos"},
+    {"n":21,"nombre":"Inseguridad / Culpa / Indignidad"},
+    {"n":22,"nombre":"Miedo / Duelo / Depresión / Desesperación / Impotencia"}
+  ],
+  "procesos": [
+    {
+      "id":"aprecio","nombre":"Racha de aprecio","original":"Rampage of Appreciation (#1)",
+      "min":1,"max":6,"confirmado":false,"minutos":5,
+      "resumen":"Encadenar cosas que te gustan para que un buen momento se vuelva uno mejor.",
+      "pasos":[
+        {"tipo":"info","texto":"Elegí algo que tengas cerca o en mente y que te guste. Nombralo y decí por qué. Después pasá a otra cosa. Cada frase debería dejarte un poco mejor que la anterior; no escribas nada que no sientas."},
+        {"tipo":"lista","key":"aprecios","n":6,"prompt":"Algo que aprecio y por qué"},
+        {"tipo":"temporizador","segundos":60,"texto":"Quedate un minuto con esa sensación, sin pensar en otra cosa."},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"segmento","nombre":"Intención por segmentos","original":"Segment Intending (#11)",
+      "min":4,"max":11,"confirmado":true,"minutos":4,
+      "resumen":"Antes de empezar un tramo del día, definir qué querés de él y cómo querés sentirte.",
+      "pasos":[
+        {"tipo":"info","texto":"Cada vez que cambiás de actividad empieza un segmento nuevo. La idea es decidir qué querés de ese tramo antes de entrar en él, en lugar de reaccionar a lo que venga."},
+        {"tipo":"texto","key":"segmento","prompt":"¿Qué segmento empieza ahora?","placeholder":"Ej.: reunión con el cliente, viaje en auto, almuerzo"},
+        {"tipo":"lista","key":"quiero","n":3,"prompt":"Qué quiero que pase en este segmento"},
+        {"tipo":"texto","key":"sentir","prompt":"¿Cómo quiero sentirme mientras dura?"},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"mejor","nombre":"¿Qué pensamiento se siente mejor?","original":"Which Thought Feels Better? (#13)",
+      "min":8,"max":17,"confirmado":false,"minutos":5,
+      "resumen":"Comparar pensamientos sobre el mismo tema y quedarte siempre con el que da un poco más de alivio.",
+      "pasos":[
+        {"tipo":"info","texto":"Escribí lo que pensás del tema tal como está ahora. Después probá otro pensamiento sobre lo mismo y elegí el que te dé más alivio, aunque sea apenas. El elegido pasa a la ronda siguiente."},
+        {"tipo":"comparar","key":"rondas","rondas":5},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"rueda","nombre":"Rueda de enfoque","original":"Focus Wheel (#17)",
+      "min":10,"max":17,"confirmado":false,"minutos":10,
+      "resumen":"Poner lo que querés en el centro y rodearlo de 12 frases que ya puedas creer.",
+      "pasos":[
+        {"tipo":"info","texto":"Partís de algo que te molesta. De ahí sale con claridad lo que sí querés, que va al centro de la rueda. Alrededor escribís frases sobre eso que ya se sientan verdaderas. Si una frase te genera rechazo, borrala y probá una más suave."},
+        {"tipo":"texto","key":"noquiero","prompt":"¿Qué es lo que no querés?"},
+        {"tipo":"texto","key":"quiero","prompt":"Dado eso, ¿qué sí querés? En una frase: va al centro."},
+        {"tipo":"rueda","key":"rueda","centro":"quiero","n":12},
+        {"tipo":"reevaluar"}
+      ]
+    },
+    {
+      "id":"escala","nombre":"Subir por la escala","original":"Moving Up the Emotional Scale (#22)",
+      "min":15,"max":22,"confirmado":false,"minutos":8,
+      "resumen":"Desde muy abajo, buscar una emoción apenas menos pesada y escribir un pensamiento que la exprese.",
+      "pasos":[
+        {"tipo":"info","texto":"Desde muy abajo la meta no es sentirse bien: es encontrar una emoción un poco menos pesada. Desde la impotencia, el enojo puede ser un alivio real. Elegí un escalón cercano y escribí un pensamiento que lo exprese."},
+        {"tipo":"escalon","key":"pasos","rondas":4},
+        {"tipo":"reevaluar"}
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const ORIGINAL=JSON.parse($('#catalogo').textContent);
+let cat=LS.get('egn.catalogo',null)||ORIGINAL;
+let st={vista:'inicio',tema:'',nivel:null,ses:null,res:null};
+let tick=null;
+
+const color=n=>{const t=(n-1)/21;return `hsl(${Math.round(42+t*205)} ${Math.round(78-t*25)}% ${Math.round(50-t*14)}%)`};
+const niv=n=>cat.niveles.find(x=>x.n===n)||{n,nombre:'?'};
+const corto=n=>niv(n).nombre.split(' / ')[0];
+const sesiones=()=>LS.get('egn.sesiones',[]);
+const proc=id=>cat.procesos.find(p=>p.id===id);
+const hoy=()=>{const d=new Date(),z=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+
+function efectividad(id){
+  const s=sesiones().filter(x=>x.proceso===id&&x.fin!=null);
+  return s.length?{prom:s.reduce((a,x)=>a+(x.inicio-x.fin),0)/s.length,n:s.length}:null;
+}
+function recomendar(n){
+  return cat.procesos.filter(p=>n>=p.min&&n<=p.max)
+    .map(p=>({p,ef:efectividad(p.id)}))
+    .sort((a,b)=>((b.ef?.prom??0)-(a.ef?.prom??0))||((b.p.confirmado?1:0)-(a.p.confirmado?1:0))||(a.p.minutos-b.p.minutos));
+}
+function nivel22Seguido(){
+  const s=sesiones().slice(-5);
+  return s.filter(x=>x.inicio===22||x.fin===22).length>=3;
+}
+
+/* ---------- vistas ---------- */
+function escalaHTML(sel,attr){
+  return `<div class="escala">${cat.niveles.map(l=>`<button class="niv" style="--c:${color(l.n)}" ${attr}="${l.n}" aria-pressed="${sel===l.n}"><b>${l.n}</b><span>${esc(l.nombre)}</span></button>`).join('')}</div>`;
+}
+
+function vInicio(){
+  const n=st.nivel;
+  let h=`<h1>¿Cómo te sentís ahora?</h1>
+  <label for="tema">Tema</label>
+  <input id="tema" data-tema placeholder="Ej.: el trabajo, la plata, una relación" value="${esc(st.tema)}">
+  <p class="mut small">Elegí la emoción que más se parece a lo que sentís sobre ese tema.</p>
+  ${escalaHTML(n,'data-nivel')}`;
+  if(n){
+    const recs=recomendar(n);
+    const obj=[n-1,n-2,n-3].filter(x=>x>=1);
+    if(n===22||nivel22Seguido()) h+=`<div class="card aviso"><b>Antes de seguir.</b> Si esto viene durando o te pesa mucho, no te quedes solo con un ejercicio: hablá con alguien de confianza o con un profesional de salud mental. En una emergencia, llamá al 911.</div>`;
+    h+=`<div class="card meta"><h3>Meta</h3>${obj.length?`Subir uno a tres escalones: ${obj.map(x=>`<b>${esc(corto(x))}</b>`).join(', ')}.`:'Ya estás arriba de todo: mantenelo.'}</div>
+    <h2>Procesos para el nivel ${n}</h2>`;
+    h+=recs.length?recs.map(({p,ef})=>`<div class="card rec">
+      <h3>${esc(p.nombre)}</h3>
+      <div>${esc(p.resumen)}</div>
+      <div><span class="chip">${p.min}–${p.max}</span><span class="chip">${p.minutos} min</span>${p.confirmado?'':'<span class="chip prov">rango a confirmar</span>'}${ef?`<span class="chip">te sube ${ef.prom.toFixed(1)} en promedio (${ef.n})</span>`:''}</div>
+      <div class="fila"><button class="pri" data-empezar="${esc(p.id)}">Empezar</button></div></div>`).join('')
+      :`<p class="mut">No hay procesos cargados para este nivel. Agregalos en Catálogo.</p>`;
+  }
+  return h;
+}
+
+function vSesion(){
+  const s=st.ses,p=proc(s.proceso),paso=p.pasos[s.paso];
+  let h=`<p class="mut small">${esc(st.tema||'Sin tema')} · empezaste en ${s.inicio} (${esc(corto(s.inicio))})</p>
+  <h1>${esc(p.nombre)}</h1>
+  <div class="pasos">${p.pasos.map((_,i)=>`<i class="${i<=s.paso?'on':''}"></i>`).join('')}</div>`;
+  const r=s.resp;
+  switch(paso.tipo){
+    case 'info': h+=`<div class="card">${esc(paso.texto)}</div>`;break;
+    case 'texto': h+=`<label for="f-${paso.key}">${esc(paso.prompt)}</label><textarea id="f-${paso.key}" data-k="${paso.key}" placeholder="${esc(paso.placeholder||'')}">${esc(r[paso.key]||'')}</textarea>`;break;
+    case 'lista':{
+      const a=r[paso.key]||[];
+      h+=`<label>${esc(paso.prompt)}</label>`+Array.from({length:paso.n},(_,i)=>`<input id="f-${paso.key}-${i}" data-k="${paso.key}" data-i="${i}" value="${esc(a[i]||'')}" placeholder="${i+1}." style="margin-bottom:8px">`).join('');break;}
+    case 'rueda':{
+      const a=r[paso.key]||[];
+      h+=`<svg class="rueda" viewBox="-110 -110 220 220" id="ruedaSvg"></svg>
+      <div class="card" style="text-align:center"><b>${esc(r[paso.centro]||'(sin centro)')}</b></div>
+      <p class="mut small">Escribí frases sobre el centro que ya puedas creer.</p>`+
+      Array.from({length:paso.n},(_,i)=>`<input id="f-${paso.key}-${i}" data-k="${paso.key}" data-i="${i}" data-rueda value="${esc(a[i]||'')}" placeholder="Frase ${i+1}" style="margin-bottom:8px">`).join('');break;}
+    case 'comparar':{
+      const a=r[paso.key]||[];const ronda=a.length;
+      if(ronda>=paso.rondas){h+=`<div class="card">Listo: te quedaste con <b>${esc(a[a.length-1].elegido)}</b></div>`;break;}
+      const prev=ronda?a[ronda-1].elegido:(s.tmpA||'');
+      h+=`<p class="mut">Ronda ${ronda+1} de ${paso.rondas}</p>
+      <label for="cA">${ronda?'El pensamiento que elegiste':'Lo que pienso del tema ahora'}</label><textarea id="cA" data-tmp="tmpA" ${ronda?'readonly':''}>${esc(prev)}</textarea>
+      <label for="cB">Otro pensamiento sobre lo mismo</label><textarea id="cB" data-tmp="tmpB">${esc(s.tmpB||'')}</textarea>
+      <div class="fila"><button data-elegir="A">Me quedo con el primero</button><button class="pri" data-elegir="B">El segundo se siente mejor</button></div>`;break;}
+    case 'escalon':{
+      const a=r[paso.key]||[];const act=s.actual;
+      const ops=[act-1,act-2,act-3].filter(x=>x>=1);
+      h+=`<div class="card" style="border-left:10px solid ${color(act)}">Ahora: <b>${act} · ${esc(niv(act).nombre)}</b></div>`;
+      if(a.length) h+=`<p class="mut small">${a.map(x=>`${x.n} · ${esc(x.texto)}`).join('<br>')}</p>`;
+      if(a.length>=paso.rondas||!ops.length){h+=`<div class="card">Buen recorrido. Pasá a la reevaluación.</div>`;break;}
+      h+=`<label>Elegí un escalón cercano que puedas sentir</label><div class="escala">${ops.map(x=>`<button class="niv" style="--c:${color(x)}" data-esc="${x}" aria-pressed="${s.tmpN===x}"><b>${x}</b><span>${esc(niv(x).nombre)}</span></button>`).join('')}</div>
+      <label for="eT">Un pensamiento que exprese esa emoción</label><textarea id="eT" data-tmp="tmpT">${esc(s.tmpT||'')}</textarea>
+      <div class="fila"><button class="pri" data-subir>Subir a ese escalón</button></div>`;break;}
+    case 'temporizador':{
+      const rest=s.timer??paso.segundos;
+      h+=`<div class="card">${esc(paso.texto)}</div><div class="timer" id="timer">${rest}s</div>
+      <div class="fila"><button data-timer>${tick?'Pausar':'Iniciar'}</button></div>`;break;}
+    case 'reevaluar':
+      h+=`<h2>¿Cómo te sentís ahora sobre el tema?</h2><p class="mut small">Empezaste en ${s.inicio}. Elegí con honestidad: no subir también es información.</p>${escalaHTML(null,'data-fin')}`;break;
+  }
+  h+=`<div class="fila">${s.paso>0?'<button data-atras>Atrás</button>':'<button data-cancelar>Cancelar</button>'}${paso.tipo!=='reevaluar'?'<button class="pri" data-sig>Siguiente</button>':''}</div>`;
+  return h;
+}
+
+function vResultado(){
+  const x=st.res,d=x.inicio-x.fin,p=proc(x.proceso);
+  const recs=recomendar(x.fin).filter(r=>r.p.id!==x.proceso).slice(0,2);
+  return `<h1>${d>0?`Subiste ${d} escalón${d>1?'es':''}`:d===0?'Te quedaste en el mismo nivel':'Bajaste un poco'}</h1>
+  <div class="card"><span class="delta ${d>=0?'up':'down'}">${x.inicio} → ${x.fin}</span> · ${esc(corto(x.fin))}<br><span class="mut small">${esc(p?.nombre||x.proceso)} · ${esc(x.tema||'Sin tema')}</span></div>
+  ${d<=0?'<p>Probá otro proceso del rango o, si estás muy abajo, Subir por la escala.</p>':''}
+  ${recs.length?`<h2>Para seguir desde ${x.fin}</h2>`+recs.map(({p})=>`<div class="card"><h3>${esc(p.nombre)}</h3>${esc(p.resumen)}<div class="fila"><button class="pri" data-seguir="${esc(p.id)}">Empezar</button></div></div>`).join(''):''}
+  <div class="fila"><button data-vista="inicio">Volver</button><button data-vista="historial">Ver historial</button></div>`;
+}
+
+function vHistorial(){
+  const s=sesiones().slice().reverse();
+  if(!s.length) return `<h1>Historial</h1><p class="mut">Todavía no hay sesiones. Cuando termines un proceso aparece acá.</p>`;
+  const porProc=cat.procesos.map(p=>({p,ef:efectividad(p.id)})).filter(x=>x.ef);
+  const max=Math.max(1,...porProc.map(x=>Math.abs(x.ef.prom)));
+  const temas=[...new Set(s.map(x=>x.tema||'Sin tema'))];
+  return `<h1>Historial</h1>
+  <h2>Qué te funciona</h2>
+  ${porProc.map(({p,ef})=>`<div style="margin:10px 0"><div class="small"><b>${esc(p.nombre)}</b> · ${ef.prom>=0?'+':''}${ef.prom.toFixed(1)} escalones (${ef.n} ${ef.n>1?'sesiones':'sesión'})</div><div class="bar" style="width:${Math.max(3,Math.abs(ef.prom)/max*100)}%;${ef.prom<0?'background:#c0392b':''}"></div></div>`).join('')}
+  <h2 style="margin-top:24px">Por tema</h2>
+  ${temas.map(t=>{const ss=s.filter(x=>(x.tema||'Sin tema')===t);return `<div class="card"><h3>${esc(t)}</h3><div class="hist">${ss.map(x=>`<div class="small"><span class="delta ${x.inicio-x.fin>=0?'up':'down'}">${x.inicio} → ${x.fin}</span> · ${esc(proc(x.proceso)?.nombre||x.proceso)} <span class="mut">· ${esc(x.fecha)}</span></div>`).join('')}</div></div>`}).join('')}
+  <div class="fila"><button data-copiar-hist>Copiar historial (JSON)</button></div><p class="mut small" id="msg"></p>`;
+}
+
+function vCatalogo(){
+  return `<h1>Catálogo</h1>
+  <p>Los niveles y procesos viven en este JSON. Para agregar un proceso no hace falta tocar código: sumá un objeto en <code>procesos</code> con su rango y sus pasos.</p>
+  <div class="card small"><b>Tipos de paso:</b> <code>info</code> (texto), <code>texto</code> (key, prompt), <code>lista</code> (key, prompt, n), <code>rueda</code> (key, centro, n), <code>comparar</code> (key, rondas), <code>escalon</code> (key, rondas), <code>temporizador</code> (segundos, texto), <code>reevaluar</code> (siempre al final). Marcá <code>"confirmado": true</code> cuando el rango esté verificado con el libro.</div>
+  <textarea id="catJson" style="min-height:360px;font-family:ui-monospace,monospace;font-size:13px">${esc(JSON.stringify(cat,null,2))}</textarea>
+  <div class="fila"><button class="pri" data-cat-guardar>Guardar</button><button data-cat-copiar>Copiar</button><button data-cat-reset>Restaurar original</button></div>
+  <p class="small" id="msg"></p>`;
+}
+
+function render(){
+  const v=st.ses?'sesion':st.vista;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',String(!st.ses&&b.dataset.vista===st.vista)));
+  $('#app').innerHTML=v==='sesion'?vSesion():v==='resultado'?vResultado():v==='historial'?vHistorial():v==='catalogo'?vCatalogo():vInicio();
+  if($('#ruedaSvg')) dibujarRueda();
+}
+
+function dibujarRueda(){
+  const p=proc(st.ses.proceso),paso=p.pasos[st.ses.paso],a=st.ses.resp[paso.key]||[];
+  let g='';
+  for(let i=0;i<paso.n;i++){
+    const a0=(i/paso.n)*2*Math.PI-Math.PI/2+0.04,a1=((i+1)/paso.n)*2*Math.PI-Math.PI/2-0.04;
+    const P=(r,t)=>`${(r*Math.cos(t)).toFixed(1)} ${(r*Math.sin(t)).toFixed(1)}`;
+    const on=(a[i]||'').trim();
+    g+=`<path d="M${P(100,a0)} A100 100 0 0 1 ${P(100,a1)} L${P(62,a1)} A62 62 0 0 0 ${P(62,a0)}Z" fill="${on?color(Math.max(1,12-i)):'none'}" stroke="currentColor" stroke-opacity=".25"/>`;
+  }
+  const n=a.filter(x=>(x||'').trim()).length;
+  g+=`<text text-anchor="middle" dominant-baseline="middle" font-size="30" font-weight="800" fill="currentColor">${n}/${paso.n}</text>`;
+  $('#ruedaSvg').innerHTML=g;
+}
+
+/* ---------- acciones ---------- */
+function empezar(id,nivel){
+  clearInterval(tick);tick=null;
+  st.ses={proceso:id,paso:0,inicio:nivel,actual:nivel,resp:{}};st.vista='inicio';render();scrollTo(0,0);
+}
+function terminar(fin){
+  const s=st.ses;
+  const reg={id:Date.now(),fecha:hoy(),tema:st.tema.trim(),proceso:s.proceso,inicio:s.inicio,fin,resp:s.resp};
+  const todas=sesiones();todas.push(reg);LS.set('egn.sesiones',todas);
+  st.res=reg;st.ses=null;st.nivel=fin;st.vista='resultado';clearInterval(tick);tick=null;render();scrollTo(0,0);
+}
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.matches('[data-tema]')){st.tema=t.value;return}
+  if(!st.ses) return;
+  if(t.dataset.tmp){st.ses[t.dataset.tmp]=t.value;return}
+  const k=t.dataset.k;if(!k) return;
+  if(t.dataset.i!==undefined){const a=st.ses.resp[k]=st.ses.resp[k]||[];a[+t.dataset.i]=t.value}
+  else st.ses.resp[k]=t.value;
+  if(t.hasAttribute('data-rueda')) dibujarRueda();
+});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b) return;
+  const d=b.dataset;
+  if(d.vista){if(st.ses&&!confirmarSalida()) return;st.ses=null;st.vista=d.vista;render();scrollTo(0,0);return}
+  if(d.nivel){st.nivel=+d.nivel;render();document.querySelector('.meta')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(d.empezar){empezar(d.empezar,st.nivel);return}
+  if(d.seguir){empezar(d.seguir,st.res.fin);return}
+  const s=st.ses;
+  if(d.cancelar!==undefined){st.ses=null;render();return}
+  if(d.atras!==undefined){s.paso--;render();return}
+  if(d.sig!==undefined){s.paso++;clearInterval(tick);tick=null;render();scrollTo(0,0);return}
+  if(d.fin){terminar(+d.fin);return}
+  if(d.elegir){
+    const paso=proc(s.proceso).pasos[s.paso];
+    const A=(s.tmpA??$('#cA').value).trim(),B=(s.tmpB||'').trim();
+    const ronda=s.resp[paso.key]=s.resp[paso.key]||[];
+    const a=ronda.length?ronda[ronda.length-1].elegido:A;
+    if(!a||(!B&&d.elegir==='B')) return;
+    ronda.push({a,b:B,elegido:d.elegir==='A'?a:B});s.tmpB='';render();return;
+  }
+  if(d.esc){s.tmpN=+d.esc;render();return}
+  if(d.subir!==undefined){
+    if(!s.tmpN) return;
+    const paso=proc(s.proceso).pasos[s.paso];
+    (s.resp[paso.key]=s.resp[paso.key]||[]).push({desde:s.actual,n:s.tmpN,texto:(s.tmpT||'').trim()});
+    s.actual=s.tmpN;s.tmpN=null;s.tmpT='';render();return;
+  }
+  if(d.timer!==undefined){
+    const paso=proc(s.proceso).pasos[s.paso];
+    if(tick){clearInterval(tick);tick=null;render();return}
+    if(s.timer==null||s.timer<=0) s.timer=paso.segundos;
+    tick=setInterval(()=>{s.timer--;const el=$('#timer');if(el) el.textContent=s.timer+'s';if(s.timer<=0){clearInterval(tick);tick=null;if(el) el.textContent='Listo';const bt=document.querySelector('[data-timer]');if(bt) bt.textContent='Iniciar'}},1000);
+    render();return;
+  }
+  if(d.copiarHist!==undefined){copiar(JSON.stringify(sesiones(),null,2));return}
+  if(d.catCopiar!==undefined){copiar($('#catJson').value);return}
+  if(d.catReset!==undefined){cat=ORIGINAL;try{localStorage.removeItem('egn.catalogo')}catch(_){};render();msg('Catálogo original restaurado.');return}
+  if(d.catGuardar!==undefined){
+    try{
+      const c=JSON.parse($('#catJson').value);
+      if(!Array.isArray(c.niveles)||!Array.isArray(c.procesos)) throw new Error('faltan "niveles" o "procesos"');
+      for(const p of c.procesos){if(!p.id||!p.nombre||!(p.min<=p.max)||!Array.isArray(p.pasos)) throw new Error('proceso inválido: '+(p.id||p.nombre||'?'))}
+      cat=c;msg(LS.set('egn.catalogo',c)?'Guardado.':'Se aplicó, pero este navegador no permite guardarlo.');
+    }catch(err){msg('No se guardó: '+err.message)}
+  }
+});
+
+function confirmarSalida(){return true}
+function msg(t){const m=$('#msg');if(m) m.textContent=t}
+function copiar(t){navigator.clipboard?.writeText(t).then(()=>msg('Copiado.'),()=>msg('No se pudo copiar.'))}
+
+const start=d=>{if(d&&d.vista) st=Object.assign(st,d);if(st.ses&&!proc(st.ses.proceso)) st.ses=null;render()};
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

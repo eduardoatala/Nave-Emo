@@ -1,0 +1,59 @@
+/* Navegador Emocional - estilos (mismo diseno que el prototipo, mas los tipos de paso nuevos). */
+
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#13141c);--card:light-dark(#fff,#1d1f2a);--ink:light-dark(#1b1c24,#eceaf2);--mut:light-dark(#62646f,#a4a6b4);--line:light-dark(#e4e2dc,#2e3040);--acc:light-dark(#0b7f77,#4fd1c5);--accink:light-dark(#fff,#0b1a19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}h1{font-size:clamp(30px,7vw,44px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button.mini{min-height:28px;padding:0 8px;border-radius:8px;margin-left:6px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px}
+input.item{margin-bottom:8px}
+textarea{min-height:88px;resize:vertical}
+textarea.json{min-height:360px;font-family:ui-monospace,monospace;font-size:13px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 96px}
+.mut{color:var(--mut)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Navegacion */
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav{max-width:720px;margin:0 auto;display:flex;gap:6px;padding:8px 16px}
+nav button{flex:1;border:0;background:none;font-weight:600;color:var(--mut)}
+nav button[aria-current=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc);border-radius:0}
+
+/* Escala y tarjetas */
+.escala{display:grid;gap:4px;margin:12px 0 20px}
+.niv{display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:10px;padding:6px 12px;min-height:44px;background:var(--card);border-left:10px solid var(--c)}
+.niv b{width:2ch;color:var(--mut);font-weight:600}
+.niv[aria-pressed=true]{background:var(--c);color:#fff;font-weight:600}.niv[aria-pressed=true] b{color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+.card.info{white-space:pre-line}
+.rec{display:grid;gap:6px}
+.chip{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-right:6px}
+.chip.ok{border-color:var(--acc);color:var(--acc)}
+.chip.cal-mejor{border-color:var(--acc);color:var(--acc)}
+.chip.cal-peor{border-color:#c0392b;color:#c0392b}
+.aviso{border-left:6px solid #c0392b}
+.meta{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:var(--acc)}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fila>*{flex:1 1 140px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.pasos{display:flex;gap:4px;margin:8px 0 16px}.pasos i{flex:1;height:6px;border-radius:3px;background:var(--line)}.pasos i.on{background:var(--acc)}
+
+/* Tipos de paso */
+.rueda{display:block;margin:8px auto;width:min(280px,80vw)}
+.timer{font-size:52px;font-weight:800;text-align:center;margin:12px 0}
+.par{display:grid;gap:8px;padding:12px}
+.par textarea{min-height:64px}
+.columnas{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+@media (max-width:560px){.columnas{grid-template-columns:1fr}}
+.reg[hidden]{display:none}
+
+/* Historial */
+.bar{height:10px;border-radius:5px;background:var(--acc)}
+.hist{display:grid;gap:8px;margin:8px 0}
+.delta{font-weight:800}.up{color:var(--acc)}.down{color:#c0392b}
+pre{overflow-x:auto;white-space:pre-wrap}
