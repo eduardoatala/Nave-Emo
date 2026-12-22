@@ -1,0 +1,10 @@
+# Secretos y archivos propios de cada PC
+.env
+temp/
+logs/
+.vscode/
+
+# Python (por si el stack lo usa)
+__pycache__/
+*.pyc
+.venv/

@@ -1,0 +1,22 @@
+{
+  "_comentario": "Configuracion del plugin sesion para este proyecto. Va al repo (no tiene secretos).",
+  "rama": "claude_dev",
+  "rama_protegida": "main",
+  "carpeta_docs": "Doc/",
+  "carpeta_copias_handoff": "Extras/",
+  "tests": "",
+  "costos": {
+    "tabla": "Extras/Seguimiento/Costos_fases.md"
+  },
+  "respaldo": {
+    "activo": false,
+    "dir": "",
+    "rar_exe": "C:/Program Files/WinRAR/Rar.exe",
+    "variable_clave": "NAVEEMO_RAR_CLAVE",
+    "prefijo": "",
+    "contenido": [".env", "temp/test_temp*.py", ".vscode", "logs"],
+    "solo_referencia": [".vscode", "logs"],
+    "resguardar": [".env"],
+    "conservar": 5
+  }
+}
