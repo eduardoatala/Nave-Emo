@@ -9,6 +9,6 @@ __pycache__/
 *.pyc
 .venv/
 
-# Libros con derechos de autor: no se publican (copiarlos a mano entre PCs)
-Doc/Ask_And_It_Is_Given_pdf.pdf
-Doc/CUADERNO_DE_TRABAJO_PIDE_Y_SE_TE_DARA_Es.doc
+# Material privado o con derechos de autor (libros): no se publica.
+# Viaja entre PCs en el respaldo cifrado de sesion (.claude/sesion.json, respaldo.contenido).
+datos/

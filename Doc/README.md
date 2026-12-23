@@ -7,12 +7,17 @@ Documentacion tecnica del proyecto. Se actualiza con cada cambio que afecte lo d
 - `Cotejo_original.md`: cotejo de la app con el libro original (fuente primaria). Incluye los criterios generales del metodo, la escala, los 22 procesos con su pagina y las decisiones deductivas que necesitan revision profesional.
 - `Evaluacion_metodo.md`: primera evaluacion, de fidelidad al cuaderno (rangos de los 22 procesos, pasos, nombres) y de la logica de recomendacion. Base de `data/catalogo.json`.
 - `Navegador Emocional - Guia de carga y evaluacion.docx`: pedido original de evaluacion.
-- `Ask_And_It_Is_Given_pdf.pdf`: libro original en ingles (fuente primaria). **No esta en git** (derechos de autor): se copia a mano entre PCs.
-- `CUADERNO_DE_TRABAJO_PIDE_Y_SE_TE_DARA_Es.doc`: cuaderno de trabajo en español (fuente secundaria). **No esta en git**, igual que el libro.
+
+`Doc/` va a git (y el repo sera publico): solo lleva textos propios, nada privado ni con derechos de autor.
+
+## Material privado (`datos/`, fuera de git)
+La carpeta `datos/` esta en `.gitignore` y viaja entre PCs dentro del respaldo cifrado de sesion (RAR en Google Drive, `/sesion:cerrar` lo empaqueta y `/sesion:iniciar` lo restaura).
+- `datos/Ask_And_It_Is_Given_pdf.pdf`: libro original en ingles (fuente primaria).
+- `datos/CUADERNO_DE_TRABAJO_PIDE_Y_SE_TE_DARA_Es.doc`: cuaderno de trabajo en español (fuente secundaria).
 
 ## Herramientas (`herramientas/`)
 - `validar_catalogo.py`: valida `data/catalogo.json` con las reglas del validador JS y lo coteja con el original (rangos, titulos, paginas, escala). `uv run --no-project python herramientas/validar_catalogo.py`
-- `extraer_pdf.py`: extrae el texto del original a `temp/original.md` y `temp/original.json` (uso interno, no se publica). `uv run --no-project --with pymupdf python herramientas/extraer_pdf.py Doc/Ask_And_It_Is_Given_pdf.pdf`
+- `extraer_pdf.py`: extrae el texto del original a `temp/original.md` y `temp/original.json` (uso interno, no se publica). `uv run --no-project --with pymupdf python herramientas/extraer_pdf.py datos/Ask_And_It_Is_Given_pdf.pdf`
 
 ## Estructura de la app
 - `index.html` + `css/app.css`: estructura y estilos.

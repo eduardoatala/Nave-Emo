@@ -1,7 +1,7 @@
 # Plan: fidelidad al original, modo administrador y documentacion - Nave-Emo
 
 ## Contexto
-La primera carga (catalogo de 22 procesos y app en modulos) salio del cuaderno en espanol. El usuario va a ser usuario final: una psicologa conductual va a revisar la metodologia, comparando nuestro razonamiento con el de los autores. Por eso la definicion inicial tiene que salir del libro original (`Doc/Ask_And_It_Is_Given_pdf.pdf`, 134 paginas, texto extraible con pypdf, con artefactos tipo "t he") y cada decision debe poder rastrearse hasta una pagina.
+La primera carga (catalogo de 22 procesos y app en modulos) salio del cuaderno en espanol. El usuario va a ser usuario final: una psicologa conductual va a revisar la metodologia, comparando nuestro razonamiento con el de los autores. Por eso la definicion inicial tiene que salir del libro original (`datos/Ask_And_It_Is_Given_pdf.pdf`, 134 paginas, texto extraible con pypdf, con artefactos tipo "t he") y cada decision debe poder rastrearse hasta una pagina.
 
 **Regla de redaccion.** Toda la documentacion y todo texto de la app que remita al PDF va en castellano.
 - Citas y referencias se traducen (parafraseadas), con el formato "Original, p. N".
@@ -82,7 +82,7 @@ Hallazgos ya verificados en el original:
 ## Fase 5 - PWA y GitHub Pages
 - `manifest.webmanifest`, iconos de 192 y 512 px, `sw.js` (cache sin conexion y version del cache) y la fuente Figtree servida en local.
 - **Repo publico** (GitHub Pages gratis lo requiere):
-  - Agregar `Doc/*.pdf` y `Doc/*.doc*` a `.gitignore`: son libros con derechos de autor.
+  - Los libros (derechos de autor) estan en `datos/`, que ya esta en `.gitignore`; `Doc/` solo lleva textos propios.
   - El catalogo solo lleva parafrasis.
   - Antes, revisar que no queden datos personales.
 - Primer push y activar Pages. Se hace solo con el OK explicito del usuario.

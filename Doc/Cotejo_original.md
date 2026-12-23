@@ -2,7 +2,7 @@
 
 Documento de trabajo para la revisión metodológica. Compara tres fuentes:
 
-- **Original**: *Ask and It Is Given*, Esther y Jerry Hicks (PDF en inglés, `Doc/Ask_And_It_Is_Given_pdf.pdf`). Es la fuente primaria.
+- **Original**: *Ask and It Is Given*, Esther y Jerry Hicks (PDF en inglés, `datos/Ask_And_It_Is_Given_pdf.pdf`). Es la fuente primaria.
 - **Cuaderno**: *Cuaderno de trabajo de Pide y se te dará* (español). Es la fuente secundaria, usada para los nombres en castellano.
 - **App**: `data/catalogo.json`, versión 2.
 

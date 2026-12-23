@@ -1,8 +1,8 @@
 # Navegador Emocional - Evaluacion de fidelidad y logica de recomendacion
 
-Fecha: 2026-12-22. Fuente: `Doc/CUADERNO_DE_TRABAJO_PIDE_Y_SE_TE_DARA_Es.doc` (traduccion espanola de *Pide y se te dara*, Esther y Jerry Hicks). Responde a lo pedido en `Doc/Navegador Emocional - Guia de carga y evaluacion.docx`.
+Fecha: 2026-12-22. Fuente: `datos/CUADERNO_DE_TRABAJO_PIDE_Y_SE_TE_DARA_Es.doc` (traduccion espanola de *Pide y se te dara*, Esther y Jerry Hicks). Responde a lo pedido en `Doc/Navegador Emocional - Guia de carga y evaluacion.docx`.
 
-> **Actualizacion (2026-12-22, fase 1 del plan de fidelidad):** la fuente primaria pasa a ser el libro original en ingles (`Doc/Ask_And_It_Is_Given_pdf.pdf`). El cuaderno queda como fuente secundaria para los nombres en castellano. El cotejo completo, con paginas del original y decisiones deductivas para la revision profesional, esta en `Doc/Cotejo_original.md`. Lo que sigue se conserva como registro de la primera evaluacion. Donde contradice al cotejo, vale el cotejo; en particular, la seccion 2 (logica de recomendacion) y la tabla de nombres de la escala.
+> **Actualizacion (2026-12-22, fase 1 del plan de fidelidad):** la fuente primaria pasa a ser el libro original en ingles (`datos/Ask_And_It_Is_Given_pdf.pdf`). El cuaderno queda como fuente secundaria para los nombres en castellano. El cotejo completo, con paginas del original y decisiones deductivas para la revision profesional, esta en `Doc/Cotejo_original.md`. Lo que sigue se conserva como registro de la primera evaluacion. Donde contradice al cotejo, vale el cotejo; en particular, la seccion 2 (logica de recomendacion) y la tabla de nombres de la escala.
 
 Los rangos se extrajeron con `temp/extraer_rangos.py` buscando en cada proceso la frase "oscila actualmente entre (a) ... y (b) ...", y se verificaron leyendo cada seccion.
 

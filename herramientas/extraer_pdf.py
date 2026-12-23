@@ -1,7 +1,7 @@
 """Extrae del libro original (PDF en ingles) el texto y los datos de cada proceso.
 
 Uso (desde la raiz del proyecto):
-    uv run --no-project --with pymupdf python herramientas/extraer_pdf.py Doc/Ask_And_It_Is_Given_pdf.pdf
+    uv run --no-project --with pymupdf python herramientas/extraer_pdf.py datos/Ask_And_It_Is_Given_pdf.pdf
 
 Salidas (material de trabajo interno, no se publica):
     temp/original.md   texto completo con marcas "=== p. N ===" por pagina.

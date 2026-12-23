@@ -9,12 +9,12 @@
     "tabla": "Extras/Seguimiento/Costos_fases.md"
   },
   "respaldo": {
-    "activo": false,
-    "dir": "",
+    "activo": true,
+    "dir": "${NAVEEMO_BACKUP_DIR:-J:/Mi unidad/Nave-Emo_sesiones}",
     "rar_exe": "C:/Program Files/WinRAR/Rar.exe",
     "variable_clave": "NAVEEMO_RAR_CLAVE",
     "prefijo": "",
-    "contenido": [".env", "temp/test_temp*.py", ".vscode", "logs"],
+    "contenido": [".env", "datos", "temp/test_temp*.py", ".vscode", "logs"],
     "solo_referencia": [".vscode", "logs"],
     "resguardar": [".env"],
     "conservar": 5
