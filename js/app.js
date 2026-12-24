@@ -51,10 +51,21 @@ async function empezar(id, nivel) {
   scrollTo(0, 0);
 }
 
-/** Cierra la sesion con el nivel final y la guarda en el historial. */
+/**
+ * Cierra la sesion con el nivel final y la guarda en el historial.
+ * estado: 'discontinuada' si la persona respondio "peor" en el control, 'completa' si no.
+ * controles: respuestas al control "igual o mejor" durante la sesion.
+ * inicioElegido: nivel de la pantalla principal, si el paso "acotar" lo reemplazo.
+ * fueraDeRango: true si el inicio no esta en el rango del proceso (P1: la persona
+ *   eligio seguir igual), para que el historial lo muestre a quien lo revise.
+ */
 async function terminar(fin) {
   const s = st.ses;
-  const reg = {id: s.id, fecha: hoy(), tema: st.tema.trim(), proceso: s.proceso, inicio: s.inicio, fin, resp: s.resp};
+  const p = procesoDe(s.proceso);
+  const reg = {id: s.id, fecha: hoy(), tema: st.tema.trim(), proceso: s.proceso, inicio: s.inicio, fin, resp: s.resp,
+    estado: s.discontinuar ? 'discontinuada' : 'completa', controles: s.controles || []};
+  if (s.inicioElegido != null && s.inicioElegido !== s.inicio) reg.inicioElegido = s.inicioElegido;
+  if (p && (s.inicio < p.min || s.inicio > p.max)) reg.fueraDeRango = true;
   try {
     await almacen.guardarSesion(reg);
   } catch (e) {
@@ -101,6 +112,24 @@ document.addEventListener('click', async e => {
     if (ds.atras !== undefined) { motor.detenerTimer(); s.paso--; render(); return; }
     if (ds.sig !== undefined) { motor.detenerTimer(); s.paso++; s.timer = null; render(); scrollTo(0, 0); return; }
     if (ds.fin) { await terminar(+ds.fin); return; }
+    if (ds.control) {
+      // Control "igual o mejor" (Original, p. 66): "peor" pasa a la pantalla de discontinuar.
+      (s.controles = s.controles || []).push({paso: s.paso, resp: ds.control, hora: hoy()});
+      if (ds.control === 'peor') { motor.detenerTimer(); s.discontinuar = true; }
+      render();
+      if (s.discontinuar) scrollTo(0, 0);
+      return;
+    }
+    if (ds.controlVolver !== undefined) { s.discontinuar = false; render(); return; }
+    if (ds.acotarOtros) {
+      // P1: el nivel acotado esta fuera del rango del proceso y la persona elige ver
+      // los procesos de su nivel. La sesion se descarta sin guardarse (no hubo practica).
+      motor.detenerTimer();
+      st.ses = null; st.nivel = +ds.acotarOtros; st.verTodos = false; st.vista = 'inicio';
+      render();
+      $('.meta')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+      return;
+    }
     if (await motor.manejarClick(ds, s, procesoDe(s.proceso).pasos[s.paso], ctxMotor)) return;
   }
 

@@ -22,6 +22,7 @@ export const ESPECIFICACION_TIPOS = {
   porques:      ['key', 'prompt', 'n'],
   columnas:     ['key', 'izq', 'der', 'n'],
   nivel:        ['key', 'prompt'],
+  acotar:       ['key', 'prompt', 'polos', 'secuencia'],
   escalon:      ['key', 'rondas'],
   registro:     ['key', 'prompt', 'campos'],
   reevaluar:    []
@@ -54,6 +55,84 @@ const reloj = seg => seg >= 60 ? `${Math.floor(seg / 60)}:${String(seg % 60).pad
 function botonesEscala(cat, desde, hasta, attr, sel) {
   const ns = cat.niveles.filter(l => l.n >= desde && l.n <= hasta);
   return `<div class="escala">${ns.map(l => `<button class="niv" style="--c:${color(l.n)}" ${attr}="${l.n}" aria-pressed="${sel === l.n}"><b>${l.n}</b><span>${esc(l.nombre)}</span></button>`).join('')}</div>`;
+}
+
+/* ---------- paso "acotar" (Original, p. 127) ----------
+ * Identifica la emocion actual comparando de a dos. Primero los dos polos del
+ * paso (con poder / impotente). Despues, el polo elegido contra emociones de la
+ * secuencia, cada vez mas cercanas a el. Cuando la persona elige la otra emocion,
+ * o se termina la secuencia, se muestra el tramo acotado para marcar el nivel exacto.
+ *
+ * Estado guardado en s.resp[key]:
+ *   polo     nivel del polo elegido (null hasta la primera respuesta)
+ *   ultimo   ultima emocion que la persona descarto frente al polo
+ *   i        indice de la proxima emocion de la secuencia
+ *   elegido  emocion de la secuencia que eligio en lugar del polo (o null)
+ *   nivel    nivel final marcado (o null)
+ */
+
+/** Cuantos niveles a cada lado de la emocion elegida se ofrecen en el tramo final. */
+const VECINOS_ACOTAR = 2;
+
+/**
+ * Secuencia de comparacion hacia el polo elegido. La del catalogo se acerca al
+ * segundo polo (p. ej. 10, 14, 17, 20 hacia el 22); hacia el primero se espeja.
+ * @param {object} paso paso "acotar" del catalogo
+ * @param {number} polo nivel del polo elegido
+ * @returns {number[]}
+ */
+export function secuenciaAcotar(paso, polo) {
+  const [a, b] = paso.polos.map(x => x.n);
+  return polo === b ? paso.secuencia : paso.secuencia.map(x => a + b - x);
+}
+
+/**
+ * Niveles del tramo final, de menor a mayor.
+ * Si eligio una emocion de la secuencia: esa emocion y sus vecinos, sin llegar
+ * al polo ni a la ultima descartada. Si se termino la secuencia sin elegir otra:
+ * lo que queda entre la ultima descartada y el polo, polo incluido.
+ * @returns {number[]}
+ */
+export function tramoAcotar(e) {
+  const lo = Math.min(e.ultimo, e.polo), hi = Math.max(e.ultimo, e.polo);
+  const enTramo = e.elegido == null
+    ? n => n > lo && n < hi || n === e.polo
+    : n => n > lo && n < hi && Math.abs(n - e.elegido) <= VECINOS_ACOTAR;
+  return Array.from({length: 22}, (_, i) => i + 1).filter(enTramo);
+}
+
+/**
+ * Que hay que preguntar ahora en el paso "acotar".
+ * @param {object} paso paso del catalogo
+ * @param {object} e estado (vacio al empezar)
+ * @returns {{tipo: 'polos'}|{tipo: 'par', polo: number, otra: number}|{tipo: 'tramo', niveles: number[]}|{tipo: 'listo', nivel: number}}
+ */
+export function preguntaAcotar(paso, e) {
+  if (e.nivel != null) return {tipo: 'listo', nivel: e.nivel};
+  if (e.polo == null) return {tipo: 'polos'};
+  const seq = secuenciaAcotar(paso, e.polo);
+  if (e.elegido != null || e.i >= seq.length) return {tipo: 'tramo', niveles: tramoAcotar(e)};
+  return {tipo: 'par', polo: e.polo, otra: seq[e.i]};
+}
+
+/**
+ * Aplica una respuesta del paso "acotar" y devuelve el estado nuevo (no modifica el anterior).
+ * @param {object} paso paso del catalogo
+ * @param {object} e estado actual
+ * @param {number} n nivel que la persona eligio
+ * @returns {object} estado nuevo
+ */
+export function responderAcotar(paso, e, n) {
+  const q = preguntaAcotar(paso, e);
+  if (q.tipo === 'polos') {
+    const otro = paso.polos.map(x => x.n).find(x => x !== n);
+    return {polo: n, ultimo: otro, i: 0, elegido: null, nivel: null};
+  }
+  if (q.tipo === 'par' && n === q.polo) return {...e, ultimo: q.otra, i: e.i + 1};
+  if (q.tipo === 'par' && n === q.otra) return {...e, elegido: q.otra};
+  if (q.tipo === 'tramo' && q.niveles.includes(n)) return {...e, nivel: n};
+  // Respuesta que no corresponde a la pregunta actual (p. ej. doble toque): se ignora.
+  return e;
 }
 
 /* ---------- render por tipo ---------- */
@@ -109,6 +188,23 @@ const RENDER = {
   },
 
   nivel: (p, s, ctx) => `<label>${esc(p.prompt)}</label>` + botonesEscala(ctx.cat, 1, 22, 'data-nivel-paso', s.resp[p.key]),
+
+  acotar: (p, s, ctx) => {
+    const e = s.resp[p.key] || {};
+    const q = preguntaAcotar(p, e);
+    const opcion = (n, texto) => `<button class="niv" style="--c:${color(n)}" data-acotar="${n}"><b>${n}</b><span>${esc(texto)}</span></button>`;
+    const reiniciar = e.polo != null ? '<div class="fila"><button data-acotar-reset>Volver a empezar</button></div>' : '';
+    if (q.tipo === 'polos') return `<label>${esc(p.prompt)}</label><div class="escala">${p.polos.map(x => opcion(x.n, x.texto)).join('')}</div>`;
+    if (q.tipo === 'par') return `<label>${esc(p.prompt)}</label><div class="escala">${[q.polo, q.otra].sort((a, b) => a - b).map(n => opcion(n, nivel(ctx.cat, n).nombre)).join('')}</div>` + reiniciar;
+    if (q.tipo === 'tramo') return `<label>¿Cuál de estas lo describe mejor?</label>` + botonesEscala(ctx.cat, q.niveles[0], q.niveles[q.niveles.length - 1], 'data-acotar', null) + reiniciar;
+    // P1 (usuario, 2026-12-23): si el nivel acotado queda fuera del rango del proceso,
+    // se avisa y la persona elige entre seguir igual o ver los procesos de ese nivel.
+    const proc = ctx.cat.procesos.find(x => x.id === s.proceso);
+    const fuera = proc && (q.nivel < proc.min || q.nivel > proc.max)
+      ? `<div class="card aviso small">Este proceso está pensado para los niveles ${proc.min} a ${proc.max}, y estás en el ${q.nivel}. Podés seguir igual o ver los procesos para tu nivel.
+          <div class="fila"><button data-sig>Seguir igual</button><button data-acotar-otros="${q.nivel}">Ver procesos para el ${q.nivel}</button></div></div>` : '';
+    return `<div class="card" style="border-left:10px solid ${color(q.nivel)}">Lo que sentís ahora: <b>${q.nivel} · ${esc(nivel(ctx.cat, q.nivel).nombre)}</b>. Desde acá empieza el ascenso.</div>` + fuera + reiniciar;
+  },
 
   escalon: (p, s, ctx) => {
     const a = s.resp[p.key] || [];
@@ -228,6 +324,24 @@ export async function manejarClick(d, s, paso, ctx) {
     return true;
   }
   if (d.nivelPaso) { s.resp[paso.key] = +d.nivelPaso; ctx.render(); return true; }
+  if (d.acotar) {
+    const e = responderAcotar(paso, s.resp[paso.key] || {}, +d.acotar);
+    s.resp[paso.key] = e;
+    if (e.nivel != null) {
+      // El nivel acotado es una identificacion mas precisa: reemplaza el inicio de la sesion.
+      if (s.inicioElegido == null) s.inicioElegido = s.inicio;
+      s.inicio = s.actual = e.nivel;
+    }
+    ctx.render();
+    return true;
+  }
+  if (d.acotarReset !== undefined) {
+    delete s.resp[paso.key];
+    // Vuelve al nivel que la persona eligio en la pantalla principal.
+    if (s.inicioElegido != null) s.inicio = s.actual = s.inicioElegido;
+    ctx.render();
+    return true;
+  }
   if (d.esc) { s.tmp.escN = +d.esc; ctx.render(); return true; }
   if (d.subir !== undefined) {
     const texto = (s.tmp.escT || '').trim();

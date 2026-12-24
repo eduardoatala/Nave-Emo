@@ -30,6 +30,8 @@ Convenciones:
 
 Regla aplicada: traducción fiel al original. Donde el cuaderno ya equivale, se conserva su palabra.
 
+**Estado:** el usuario confirmó todas las propuestas de esta tabla el 2026-12-23 (D-14). Se aplican en el catálogo v3 (fase 2).
+
 | N | Original | Cuaderno | Propuesta | Motivo |
 |---|---|---|---|---|
 | 1 | Joy/Knowledge/Empowerment/Freedom/Love/Appreciation | Alegría / Conocimiento / Poder Personal / Libertad / Amor / Apreciación | sin cambio | Equivale. |
@@ -206,6 +208,7 @@ Los **22 rangos del original coinciden** con los del cuaderno y con la app (veri
   - El ejemplo es de dinero.
 - **App:** fiel.
 - **Nombre:** "Buscar nuevas sensaciones" se aparta del original. Propuesta: "Encontrar el lugar de la sensación".
+- **Decisión del usuario (2026-12-23, D-15):** "Imaginar la emoción deseada". No es traducción literal; prioriza que el nombre se entienda en castellano. El proceso también admite recordar una época en que ya se tenía lo deseado, no solo imaginarla.
 
 ### #19 Liberar la resistencia para quedar libre de deudas (Releasing Resistance to Become Free of Debt) - p. 118 / p. 165 - rango 10-22
 - **Original:**
@@ -216,6 +219,7 @@ Los **22 rangos del original coinciden** con los del cuaderno y con la app (veri
 - **App:** fiel, con el aviso propio "no es consejo financiero".
 - **[D-9] (para revisar):** el original indica duplicar el pago aun sin dinero suficiente para todo lo demás. La app lo reproduce. ¿Se mantiene tal cual, o se agrega "solo si es posible sin desatender otras obligaciones"?
 - **Nombre:** el cuaderno dice "para no endeudarte"; el original dice "para quedar libre de deudas". Se propone el del original.
+- **Decisión del usuario (2026-12-23, D-15):** se confirma la propuesta, "Liberar la resistencia para quedar libre de deudas".
 
 ### #20 Delegar en el gerente (Turning It Over to the Manager) - p. 121 / p. 173 - rango 10-17
 - **Original:**
@@ -245,6 +249,7 @@ Los **22 rangos del original coinciden** con los del cuaderno y con la app (veri
   - La identificación por comparación está en la p. 127. El ejemplo (p. 128) va de duelo a culpa, rabia, venganza, enojo, culpar, agobio, frustración, esperanza y expectativa positiva.
 - **App:** empieza directamente con frases y emoción (paso `escalon`, 8 rondas).
 - **Divergencia:** falta el paso 1, la identificación por comparación de extremos. Propuesta: un paso nuevo `acotar` antes del `escalon`, que pregunte por pares cada vez más cercanos.
+- **Decisión del usuario (2026-12-23, D-16):** se agrega el paso `acotar`. Se implementa en la fase 2.
 - **[D-13]** Las 8 rondas son de la app. El original no fija cantidad.
 
 ## 4. Títulos en inglés del catálogo (campo `original`)
@@ -264,7 +269,7 @@ Se corrigen para que coincidan con el original:
 
 | Código | Decisión | Estado |
 |---|---|---|
-| D-0 | Orden de menor a mayor número; "igual" cuenta como éxito; control durante el proceso. | Propuesta basada en el original, p. 65-66. |
+| D-0 | Orden de menor a mayor número; "igual" cuenta como éxito; control durante el proceso. | Propuesta basada en el original, p. 65-66. Implementada en la fase 2. |
 | D-1, D-3, D-8, D-13 | Cantidades fijas de la app (ítems, rondas, segundos). | Parámetros editables desde el modo administrador. |
 | D-2, D-4, D-7 | Adaptaciones al formato digital y a la moneda local. | Propuesta. |
 | D-5, D-6 | 10 o 15 min en meditación; opción "un poco mejor". | Propuesta. |
@@ -272,6 +277,7 @@ Se corrigen para que coincidan con el original:
 | D-10 | Escritura agregada al proceso #20. | Propuesta. |
 | D-11 | Interpretación del dolor como señal de mejora (#21). | **Requiere criterio profesional.** |
 | D-12 | Lista de afirmaciones del #21 abreviada. | Propuesta. |
-| D-14 | Nombres de la escala: 14, 15, 17 y 21 cambian respecto del cuaderno (sección 2). | Propuesta. |
-| D-15 | Nombres de procesos #18 y #19 tomados del original y no del cuaderno. | Propuesta. |
-| D-16 | Paso `acotar` nuevo al inicio del #22. | Propuesta. |
+| D-14 | Nombres de la escala: 4, 13, 14, 15, 17, 21 y 22 cambian respecto del cuaderno (sección 2). | Confirmado por el usuario (2026-12-23). Aplicado en el catálogo v3. |
+| D-15 | Nombres de procesos: #18 "Imaginar la emoción deseada" y #19 "Liberar la resistencia para quedar libre de deudas". | Confirmado por el usuario (2026-12-23); el #18 con redacción propia. Aplicado en el catálogo v3. |
+| D-16 | Paso `acotar` nuevo al inicio del #22. | Confirmado por el usuario (2026-12-23). Aplicado en el catálogo v3, con la cadena de alivio (p. 59) como guía antes del `escalon`. |
+| D-17 | Campo `cuando` de cada proceso: paráfrasis de las listas "When you want to..." del original. El #10 no tiene esa lista; sus dos entradas salen del texto del proceso (p. 94). | Propuesta (catálogo v3). |

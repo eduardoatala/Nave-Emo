@@ -12,6 +12,7 @@ Decisiones del usuario:
 - Modo administrador con registro de ajustes que se exporta en JSON.
 - Nombres de la escala traducidos fielmente del original.
 - La psicologa revisa desde el celular por URL: hay que adelantar GitHub Pages.
+- **Usuario emocional y usuario auditor (2026-12-24).** Ademas de la persona que usa la app, hay un auditor (terapeuta) que revisa con ella lo realizado, en su propio dispositivo. Todo registro del usuario es informacion a resguardar: el auditor marca y no borra, salvo un error de uso. Detalle en las fases 3 y 4.
 
 Hallazgos ya verificados en el original:
 - **Orden de procesos (Original, p. 65-66).** Cuanto mas cerca de la alineacion esta la persona, mas efectivas son las tecnicas de numero bajo. Quien esta lejos puede no encontrar alivio en los primeros cinco o seis procesos. Conclusion: los aplicables se ofrecen **de menor a mayor numero**. Coincide con la logica del usuario.
@@ -53,7 +54,7 @@ Hallazgos ya verificados en el original:
   - Los candidatos son los procesos cuyo rango incluye el nivel, ordenados por numero ascendente.
   - Se eliminan `puntaje()`, su TODO(human) y la efectividad ponderada como criterio de orden.
   - Historial y tema quedan como chips informativos ("te ayudo antes", "para este tema"), sin reordenar.
-  - Nueva `siguienteProceso(actual, nivel, cat)`. Devuelve el siguiente aplicable de numero mayor. Si no queda ninguno en rango, el siguiente mayor fuera de rango, con aviso. Es el candidato a **Learn by Doing** del usuario (de 5 a 10 lineas).
+  - Nueva `siguienteProceso(actual, nivel, cat)`. Devuelve el siguiente aplicable de numero mayor. Si no queda ninguno en rango, el siguiente mayor fuera de rango, con aviso. (Lo implementa Claude: el usuario valida el diseno y prueba con casos, no escribe codigo.)
   - `ultimoSinMejora` pasa a llamarse `ultimoPeor`: falla solo si `actual > inicio`, es decir, si te sentis peor.
 - **`js/motor.js` y `js/vistas.js`:**
   - Durante la sesion, un boton "Pasaron unos minutos: ¿me siento igual o mejor?".
@@ -62,13 +63,31 @@ Hallazgos ya verificados en el original:
 - **Pruebas:**
   - Nueva `pruebas.html` con `js/pruebas.js`: aserciones en el navegador, sin Node. Cubren el orden ascendente, `siguienteProceso` en los bordes (nivel 1, nivel 22, sin mayores) y el criterio igual/peor.
   - El usuario prueba el flujo completo en `http://localhost:8000`.
+- **Decisiones de diseno del usuario (2026-12-23):**
+  - `acotar` como el ejemplo del libro: polos (con poder / impotente) y despues el polo elegido contra una secuencia cada vez mas cercana (10, 14, 17, 20 hacia el 22; espejada hacia el 1). Termina mostrando el tramo acotado (la emocion elegida y hasta 2 vecinos) para marcar el nivel exacto.
+  - El nivel acotado reemplaza el inicio de la sesion; el elegido en la pantalla principal queda en `inicioElegido`.
+  - El control "igual o mejor" esta siempre visible durante la sesion (salvo en la reevaluacion).
+  - Al responder "peor" se pide el nivel actual antes de cerrar la sesion como `discontinuada`.
+- **Decisiones tomadas despues de probar (2026-12-23, detalle en `Doc/Pruebas_manuales.md`):**
+  - P1: si el nivel acotado queda fuera del rango del proceso, se avisa y la persona elige entre "Seguir igual" y "Ver procesos para el N". Si sigue, la sesion se guarda con `fueraDeRango: true`.
+  - P2: `efectividad` promedia solo las sesiones completas y cuenta aparte las discontinuadas (`{prom, n, disc}`). A revisar con la psicologa.
+  - P3: el control queda visible desde el primer paso; cuando usarlo es responsabilidad de la persona.
 
 ## Fase 3 - Almacenamiento y respaldo (base del modo admin)
 - `js/almacen.js`:
   - Pasa a IndexedDB sin cambiar la interfaz y migra una sola vez desde localStorage (`egn.sesiones`, `egn.catalogo`, `egn.registros`).
   - Agrega `importar(archivo)`, que valida antes de escribir, y el almacen `ajustes`.
+- **Esquema de datos del usuario (decisiones del usuario, 2026-12-24).** Se define completo en esta fase para migrar una sola vez.
+  - **Temas.** Se guardan aparte: `{id, nombre, clave, estado: 'activo'|'inactivo', creado}`.
+    - `clave` es el nombre normalizado (sin mayusculas, acentos ni espacios de mas).
+    - Al empezar, el tema se escribe libre y la app sugiere los temas activos. Un tema nuevo se crea al usarlo por primera vez.
+    - Cada tema tiene su propio analisis emocional, porque el lugar en la escala depende del tema (Original, p. 42 y p. 56). La app lo aclara al crear un tema.
+    - Las sesiones guardan `temaId`. La migracion agrupa los textos existentes por `clave`. Eso corrige ademas una inconsistencia actual: el historial agrupa los temas distinguiendo mayusculas y el recomendador no.
+  - **Ciclos.** `{id, inicio, fin|null}`, con un solo ciclo activo. Cada sesion guarda `ciclo`. Reiniciar el metodo cierra el ciclo activo y abre uno nuevo. Los anteriores se consultan en solo lectura. La migracion pone las sesiones existentes en el ciclo 1.
+  - **Anulacion.** El auditor puede anular una sesion: `revision: {fecha, motivo}`. No toca `estado` (completa/discontinuada), que es dato del usuario.
+  - **Sesiones vigentes.** Un unico filtro (`sesionesVigentes`) deja las del ciclo activo que no estan anuladas. Es lo que reciben el recomendador y la efectividad, que asi no cambian. Un tema inactivo solo deja de sugerirse: sus sesiones siguen siendo vigentes.
 - **Pruebas:**
-  - En `pruebas.html`: migracion con datos de ejemplo, y exportar e importar ida y vuelta.
+  - En `pruebas.html`: migracion con datos de ejemplo (temas con variantes de mayusculas, ciclo 1), `sesionesVigentes`, y exportar e importar ida y vuelta.
   - El usuario prueba a mano que el historial anterior se conserva.
 
 ## Fase 4 - Modo administrador con registro de ajustes
@@ -77,7 +96,12 @@ Hallazgos ya verificados en el original:
 - **Registro.** Cada cambio guarda un asiento `{id, fecha, autor, ruta: "procesos.caja.pasos.2.prompt", antes, despues, motivo}`. El motivo es obligatorio. Antes de guardar se aplica `validarCatalogo` de `js/catalogo.js`.
 - **Salida.** La psicologa exporta `ajustes_AAAAMMDD.json` y ve el efecto en la app al instante.
 - **Integracion.** `herramientas/aplicar_ajustes.py` aplica el JSON al `data/catalogo.json` del repo, valida, sube la `version` y agrega las entradas a `Doc/Registro_ajustes.md` (la historia de cambios metodologicos).
-- **Pruebas:** en `pruebas.html` (edicion invalida rechazada, asiento correcto); prueba de `aplicar_ajustes.py` con un JSON de ejemplo; prueba manual del usuario.
+- **Area "Paciente" (usuario auditor, decisiones del usuario, 2026-12-24).**
+  - **Acceso.** Dos areas con PIN propio y el mismo mecanismo: "Metodo" (el catalogo, psicologa) y "Paciente" (los datos del usuario, terapeuta). Editar el metodo no es lo mismo que auditar al paciente, y pueden ser personas distintas.
+  - **Acciones.** Anular una sesion; pasar un tema a inactivo, renombrarlo o fusionar dos temas; cerrar el ciclo activo y abrir uno nuevo. El borrado fisico queda solo para errores de uso, con doble confirmacion.
+  - **Registro.** Cada accion guarda un asiento `{id, fecha, accion, objeto, antes, despues, motivo}` con motivo obligatorio. Este registro es dato privado del usuario: queda en el dispositivo y viaja solo en su respaldo. No se exporta como ajuste ni llega al repo, a diferencia de los ajustes del metodo.
+  - **Para revisar con la psicologa:** el rol del auditor (el libro es de autoayuda y no lo contempla), los criterios para anular una sesion y que significa reiniciar el metodo.
+- **Pruebas:** en `pruebas.html` (edicion invalida rechazada, asiento correcto, anulacion y cierre de ciclo con su asiento); prueba de `aplicar_ajustes.py` con un JSON de ejemplo; prueba manual del usuario.
 
 ## Fase 5 - PWA y GitHub Pages
 - `manifest.webmanifest`, iconos de 192 y 512 px, `sw.js` (cache sin conexion y version del cache) y la fuente Figtree servida en local.

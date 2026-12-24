@@ -39,6 +39,7 @@ export function validarCatalogo(c) {
     const enEscala = x => Number.isInteger(x) && x >= 1 && x <= 22;
     if (!enEscala(p.min) || !enEscala(p.max)) err.push(`${quien}: "min" y "max" deben ser enteros de 1 a 22.`);
     else if (p.min > p.max) err.push(`${quien}: "min" (${p.min}) es mayor que "max" (${p.max}).`);
+    if (p.cuando !== undefined && (!Array.isArray(p.cuando) || p.cuando.some(x => typeof x !== 'string' || !x.trim()))) err.push(`${quien}: "cuando" debe ser una lista de textos no vacíos.`);
     if (!Array.isArray(p.pasos) || !p.pasos.length) { err.push(`${quien}: no tiene pasos.`); continue; }
 
     const claves = new Set();
@@ -55,6 +56,14 @@ export function validarCatalogo(c) {
       if (paso.tipo === 'registro' && Array.isArray(paso.campos)) {
         for (const campo of paso.campos) if (!campo.k || !campo.etiqueta) err.push(`${donde}: cada campo de "registro" necesita "k" y "etiqueta".`);
         if (paso.total && !paso.campos.some(x => x.k === paso.total && x.tipo === 'numero')) err.push(`${donde}: "total" debe nombrar un campo de tipo numero.`);
+      }
+      if (paso.tipo === 'acotar' && paso.polos !== undefined && paso.secuencia !== undefined) {
+        const polos = Array.isArray(paso.polos) ? paso.polos.map(x => x?.n) : [];
+        if (polos.length !== 2 || !polos.every(enEscala) || polos[0] === polos[1] || paso.polos.some(x => !x.texto)) {
+          err.push(`${donde}: "polos" deben ser dos niveles distintos de 1 a 22, cada uno con "texto".`);
+        } else if (!Array.isArray(paso.secuencia) || !paso.secuencia.every(x => enEscala(x) && x > Math.min(...polos) && x < Math.max(...polos))) {
+          err.push(`${donde}: "secuencia" debe tener niveles entre los dos polos.`);
+        }
       }
       if (paso.tipo === 'reevaluar' && i !== p.pasos.length - 1) err.push(`${donde}: "reevaluar" debe ser el último paso.`);
     });

@@ -14,6 +14,21 @@ ESPEC = {
     "calificar": ["key", "prompt"], "porques": ["key", "prompt", "n"],
     "columnas": ["key", "izq", "der", "n"], "nivel": ["key", "prompt"],
     "escalon": ["key", "rondas"], "registro": ["key", "prompt", "campos"], "reevaluar": [],
+    "acotar": ["key", "prompt", "polos", "secuencia"],
+}
+
+# Version de catalogo que espera esta herramienta.
+VERSION = 3
+
+# Nombres confirmados por el usuario (Doc/Cotejo_original.md, D-14 y D-15).
+NOMBRES_NIVEL = {
+    4: "Expectativa positiva / Creencia", 13: "Duda", 14: "Preocupación", 15: "Culpar / Reproche",
+    17: "Enojo", 21: "Inseguridad / Culpa / Sentirse sin valor",
+    22: "Temor / Duelo / Depresión / Desesperación / Impotencia",
+}
+NOMBRES_PROCESO = {
+    18: "Imaginar la emoción deseada",
+    19: "Liberar la resistencia para quedar libre de deudas",
 }
 
 # Rangos del cuaderno (salida de temp/extraer_rangos.py), por numero de proceso.
@@ -101,10 +116,20 @@ def validar(c):
                 claves.add(paso["key"])
             if paso["tipo"] == "rueda" and paso["centro"] not in claves:
                 err.append(f"{quien} paso {i+1}: centro sin paso previo")
+            if paso["tipo"] == "acotar":
+                polos = [x.get("n") for x in paso.get("polos", [])]
+                if len(polos) != 2 or len(set(polos)) != 2 or not all(isinstance(n, int) and 1 <= n <= 22 for n in polos) \
+                        or not all(x.get("texto") for x in paso["polos"]):
+                    err.append(f"{quien} paso {i+1}: polos invalidos")
+                elif not all(min(polos) < n < max(polos) for n in paso.get("secuencia", [])):
+                    err.append(f"{quien} paso {i+1}: secuencia fuera de los polos")
             if paso["tipo"] == "reevaluar" and i != len(p["pasos"]) - 1:
                 err.append(f"{quien}: reevaluar no es el ultimo")
         if p["pasos"][-1]["tipo"] != "reevaluar":
             err.append(f"{quien}: falta reevaluar al final")
+        cuando = p.get("cuando")
+        if not isinstance(cuando, list) or not cuando or not all(isinstance(x, str) and x.strip() for x in cuando):
+            err.append(f"{quien}: falta \"cuando\" (lista de textos no vacia)")
         for paso in p["pasos"]:
             for txt in (paso.get("texto", ""),):
                 for m in re.findall(r"\{[^}]*\}", txt):
@@ -122,6 +147,22 @@ def main():
         print(f"[ERROR] {e}")
     fallas += len(errores)
     print(f"[OK] estructura: {len(c['procesos'])} procesos, {len(c['niveles'])} niveles" if not errores else "[ERROR] estructura")
+
+    if c.get("version") != VERSION:
+        print(f"[ERROR] version {c.get('version')} (se espera {VERSION})")
+        fallas += 1
+    fallas_nombres = 0
+    for nivel in c["niveles"]:
+        if nivel["n"] in NOMBRES_NIVEL and nivel["nombre"] != NOMBRES_NIVEL[nivel["n"]]:
+            print(f"[ERROR] nivel {nivel['n']}: '{nivel['nombre']}' vs confirmado '{NOMBRES_NIVEL[nivel['n']]}' (D-14)")
+            fallas_nombres += 1
+    for p in c["procesos"]:
+        if p["numero"] in NOMBRES_PROCESO and p["nombre"] != NOMBRES_PROCESO[p["numero"]]:
+            print(f"[ERROR] #{p['numero']}: '{p['nombre']}' vs confirmado '{NOMBRES_PROCESO[p['numero']]}' (D-15)")
+            fallas_nombres += 1
+    if not fallas_nombres:
+        print("[OK] nombres confirmados (D-14 y D-15)")
+    fallas += fallas_nombres
 
     nums = sorted(p["numero"] for p in c["procesos"])
     if nums != list(range(1, 23)):
