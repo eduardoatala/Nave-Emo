@@ -12,6 +12,10 @@ desde cualquier terminal.
   PID en `temp/servidor_local.pid` y espera a que responda. Si el puerto esta ocupado por otro
   programa, avisa y sale con error.
 - detener: termina el servidor cuyo PID quedo guardado. No toca servidores abiertos a mano.
+- servir: el servidor en si (lo lanza `iniciar`). Es `http.server` con la cabecera
+  `Cache-Control: no-cache`, para que el navegador revalide cada archivo. Sin ella, el
+  navegador puede mezclar modulos JS nuevos con otros viejos de su cache (paso con
+  `almacen.js`: "listarComentarios is not a function").
 
 Por que un script que termina, y no una tarea de fondo: VS Code necesita detectar en la salida
 que una tarea de fondo ya arranco, y esa deteccion no resulto confiable. Una tarea que termina
@@ -62,7 +66,7 @@ def lanzar() -> subprocess.Popen:
     bandera (sigue desacoplado de la consola).
     """
     base = DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
-    comando = [sys.executable, "-m", "http.server", str(PUERTO)]
+    comando = [sys.executable, str(Path(__file__).resolve()), "servir"]
     opciones = dict(cwd=RAIZ, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL, close_fds=True)
     try:
@@ -111,13 +115,32 @@ def detener() -> int:
     return 0
 
 
+def servir() -> int:
+    """Sirve la raiz del proyecto en el puerto, con `Cache-Control: no-cache` en cada respuesta."""
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    class SinCache(SimpleHTTPRequestHandler):
+        """Igual que http.server, pero obliga al navegador a revalidar cada archivo."""
+
+        def end_headers(self) -> None:
+            self.send_header("Cache-Control", "no-cache")
+            super().end_headers()
+
+    with ThreadingHTTPServer(("", PUERTO), partial(SinCache, directory=str(RAIZ))) as servidor:
+        servidor.serve_forever()
+    return 0
+
+
 def main() -> int:
-    """Punto de entrada: 'iniciar' o 'detener'."""
+    """Punto de entrada: 'iniciar', 'detener' o 'servir' (este ultimo lo usa `iniciar`)."""
     accion = sys.argv[1] if len(sys.argv) > 1 else ""
     if accion == "iniciar":
         return iniciar()
     if accion == "detener":
         return detener()
+    if accion == "servir":
+        return servir()
     print("[ERROR] Uso: servidor_local.py iniciar | detener")
     return 2
 

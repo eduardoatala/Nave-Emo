@@ -28,6 +28,59 @@ export const ESPECIFICACION_TIPOS = {
   reevaluar:    []
 };
 
+/**
+ * Descripcion funcional de cada tipo de paso, para la vista Catalogo (lectura de
+ * la psicologa). Cada funcion recibe el paso y devuelve {titulo, detalle}:
+ * titulo dice que hace la persona; detalle, el texto o los parametros del paso.
+ * Al agregar un tipo a ESPECIFICACION_TIPOS hay que describirlo aca tambien.
+ */
+export const DESCRIPCION_TIPOS = {
+  info:         p => ({titulo: 'Explicación para leer', detalle: p.texto}),
+  texto:        p => ({titulo: 'Respuesta escrita', detalle: p.prompt}),
+  lista:        p => ({titulo: `Lista de ${p.n} renglones`, detalle: p.prompt}),
+  temporizador: p => ({titulo: `Pausa con temporizador de ${reloj(p.segundos)}`, detalle: p.texto}),
+  rueda:        p => ({titulo: `Rueda de ${p.n} frases alrededor de lo escrito en un paso anterior`, detalle: 'Frases generales que la persona ya puede creer; las que la alejan se borran.'}),
+  calificar:    p => ({titulo: 'Pensamientos que se califican como mejor, igual o peor', detalle: p.prompt + (p.min ? ` (al menos ${p.min})` : '')}),
+  porques:      p => ({titulo: `${p.n} pares de deseo y su porqué`, detalle: p.prompt}),
+  columnas:     p => ({titulo: `Dos columnas de ${p.n} renglones`, detalle: `${p.izq} / ${p.der}`}),
+  nivel:        p => ({titulo: 'Elegir un nivel de la escala', detalle: p.prompt}),
+  acotar:       p => ({titulo: 'Ubicar la emoción comparando de a pares', detalle: `${p.prompt} Polos: ${p.polos.map(x => `${x.n} (${x.texto})`).join(' y ')}.`}),
+  escalon:      p => ({titulo: `Subir de a un escalón, ${p.rondas} rondas`, detalle: 'En cada ronda: un pensamiento sobre el tema que dé un poco de alivio y la emoción que expresa.'}),
+  registro:     p => ({titulo: 'Registro que se conserva entre sesiones', detalle: `${p.prompt} Campos: ${p.campos.map(c => c.etiqueta).join(', ')}.` + (p.presupuestoPorDia ? ` Presupuesto de ${numero(p.presupuestoPorDia)} por día de práctica.` : '')}),
+  reevaluar:    () => ({titulo: 'Reevaluación', detalle: 'La persona elige en la escala cómo se siente al terminar. Se compara con el nivel inicial.'})
+};
+
+/** Explicacion general de cada tipo de paso, para el glosario de la vista Catalogo. */
+export const GLOSARIO_TIPOS = {
+  info: 'Un texto que explica el ejercicio o la idea del paso. No pide respuesta.',
+  texto: 'Una pregunta que se responde con un texto libre.',
+  lista: 'Una cantidad fija de renglones para completar (por ejemplo, cosas que la persona aprecia).',
+  temporizador: 'Una pausa con reloj para quedarse con una sensación o una imagen. Se inicia y se pausa a mano.',
+  rueda: 'Doce frases alrededor de una idea central escrita antes, como las horas de un reloj. Cada frase completada pinta un sector.',
+  calificar: 'La persona escribe pensamientos y califica cada uno como mejor, igual o peor que al empezar.',
+  porques: 'Pares de deseo y su porqué, para enfocar la atención en lo que se quiere.',
+  columnas: 'Dos listas enfrentadas; por ejemplo, lo que la persona hará hoy y lo que deja en manos del Universo.',
+  nivel: 'La persona elige un nivel de la escala dentro del proceso.',
+  acotar: 'Ubica la emoción actual comparando de a dos emociones hasta llegar a un nivel. Si queda fuera del rango del proceso, la app avisa y deja seguir o ver los procesos de ese nivel.',
+  escalon: 'Rondas de un pensamiento que dé un poco de alivio y la emoción que expresa, para subir de a un escalón.',
+  registro: 'Una lista de entradas que se conserva entre sesiones (por ejemplo, cheques, objetos guardados o pagos). Puede tener un presupuesto por día de práctica.',
+  reevaluar: 'Último paso de todos los procesos: la persona elige cómo se siente ahora y la app lo compara con el nivel inicial.'
+};
+
+/**
+ * Describe un paso para la vista Catalogo. Los marcadores {dia} y {dia*N} se
+ * muestran como texto, porque dependen de la practica de cada persona.
+ * @param {object} paso paso del catalogo
+ * @returns {{titulo: string, detalle: string}}
+ */
+export function describirPaso(paso) {
+  const fn = DESCRIPCION_TIPOS[paso.tipo];
+  if (!fn) return {titulo: `Tipo de paso desconocido: ${paso.tipo}`, detalle: ''};
+  const r = fn(paso);
+  const marcador = (_, mult) => mult ? `[día de práctica × ${mult}]` : '[día de práctica]';
+  return {titulo: r.titulo, detalle: String(r.detalle ?? '').replace(/\{dia(?:\*(\d+))?\}/g, marcador)};
+}
+
 /** Etiquetas visibles de la calificacion del paso "calificar". */
 const CALIFICACIONES = {mejor: 'Mejor', igual: 'Igual', peor: 'Peor'};
 

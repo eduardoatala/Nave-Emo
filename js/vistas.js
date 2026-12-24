@@ -2,9 +2,13 @@
  * Vistas: cada funcion devuelve el HTML de una pantalla a partir del estado.
  * No guardan datos ni registran eventos (eso lo hace app.js).
  */
-import {esc, color, corto} from './util.js';
+import {esc, color, corto, nivel} from './util.js';
 import {recomendar, efectividad, nivel22Seguido, fuePeor, siguienteProceso} from './recomendador.js';
-import {renderPaso, ESPECIFICACION_TIPOS} from './motor.js';
+import {renderPaso, ESPECIFICACION_TIPOS, GLOSARIO_TIPOS, describirPaso} from './motor.js';
+import {TIPOS_COMENTARIO, dondeTexto} from './revision.js';
+
+/** Guia de la version de revision (se lee en GitHub, tambien desde el celular). */
+export const URL_GUIA = 'https://github.com/eduardoatala/Nave-Emo/blob/main/Doc/Guia_revision.md';
 
 /** Cuantas recomendaciones se muestran antes de "Ver todos". */
 const VISIBLES = 3;
@@ -57,7 +61,7 @@ export function vInicio(st, d) {
   if (n === 22 || nivel22Seguido(d.sesiones)) h += AVISO_BIENESTAR;
   h += `<div class="card meta"><h3>Meta</h3>${obj.length ? `Subir uno a tres escalones: ${obj.map(x => `<b>${esc(corto(d.cat, x))}</b>`).join(', ')}.` : 'Ya estás arriba de todo: mantenelo.'}</div>
     <h2>Procesos para el nivel ${n}</h2>`;
-  if (!recs.length) return h + `<p class="mut">No hay procesos cargados para este nivel. Agregalos en Catálogo.</p>`;
+  if (!recs.length) return h + `<p class="mut">No hay procesos cargados para este nivel. Revisá los rangos en Catálogo.</p>`;
   const vis = st.verTodos ? recs : recs.slice(0, VISIBLES);
   h += vis.map(r => tarjetaProceso(r, 'data-empezar')).join('');
   if (recs.length > VISIBLES) h += `<div class="fila"><button data-ver-todos>${st.verTodos ? 'Ver menos' : `Ver los ${recs.length} procesos`}</button></div>`;
@@ -163,15 +167,105 @@ export function vHistorial(st, d) {
     <div class="fila"><button data-copiar-hist>Copiar datos (JSON)</button></div><p class="mut small" id="msg"></p>`;
 }
 
-/** Editor del catalogo en JSON. */
+/**
+ * Como esta armado el metodo en la app: descripcion funcional del catalogo para
+ * quien lo revisa (la psicologa), sin terminos de programacion.
+ */
+const comoEstaArmado = cat => `
+  <p><b>La escala.</b> Tiene 22 niveles, del 1 (${esc(nivel(cat, 1).nombre)}) al 22 (${esc(nivel(cat, 22).nombre)}). La persona elige el nivel que más se parece a lo que siente <i>sobre un tema</i>, porque el lugar en la escala cambia según el tema (Original, p. 42 y p. 56).</p>
+  <p><b>Los procesos.</b> Son los 22 del libro. Cada uno tiene su número, el nombre en castellano y el título original, el rango de niveles para el que está pensado, una duración aproximada, cuándo usarlo y las páginas del original y del cuaderno de donde sale.</p>
+  <p><b>Los pasos.</b> Cada proceso se recorre en pasos de distintos tipos: leer una explicación, escribir, completar una lista, hacer una pausa con reloj, etc. (ver "Tipos de paso"). El último paso siempre es la reevaluación.</p>
+  <p><b>La recomendación.</b> Al elegir un nivel, la app ofrece los procesos cuyo rango lo incluye, de menor a mayor número (Original, p. 65-66). Muestra ${VISIBLES} y el resto con "Ver los N procesos". Las marcas de cada tarjeta solo informan, no cambian el orden: "para este tema" (el tema escrito coincide con palabras clave del proceso), cuánto subió la persona en promedio con ese proceso y cuántas veces lo dejó.</p>
+  <p><b>El control durante la sesión.</b> En cada paso la persona puede marcar si se siente "igual o mejor" o "peor" que al empezar. Igual cuenta como éxito. "Peor" lleva a dejar el proceso: marca su nivel y la app le ofrece el siguiente de número mayor (Original, p. 66).</p>
+  <p><b>Al terminar.</b> La app compara el nivel final con el inicial, guarda la sesión en el historial (solo en el dispositivo) y sugiere cómo seguir.</p>`;
+
+/** Ficha de lectura de un proceso del catalogo, con su boton para comentarlo. */
+function fichaProceso(p) {
+  const cuando = p.cuando?.length ? `<h3>Cuándo usarlo</h3><ul>${p.cuando.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : '';
+  const pasos = p.pasos.map(paso => {
+    const x = describirPaso(paso);
+    return `<li><b>${esc(x.titulo)}.</b>${x.detalle ? ` ${esc(x.detalle)}` : ''}</li>`;
+  }).join('');
+  return `<details class="card ficha"><summary><b>#${p.numero} · ${esc(p.nombre)}</b> <span class="mut small">· niveles ${p.min} a ${p.max}</span></summary>
+    <p class="mut small">${esc(p.original)} · ${esc(p.fuente)}</p>
+    <p>${esc(p.resumen)}</p>
+    <div><span class="chip">${p.minutos} min</span>${p.frecuencia ? `<span class="chip">práctica: ${esc(p.frecuencia)}</span>` : ''}</div>
+    ${p.aviso ? `<div class="card aviso small">${esc(p.aviso)}</div>` : ''}
+    ${cuando}
+    <h3>Pasos</h3><ol class="small">${pasos}</ol>
+    <div class="fila"><button data-comentar-proceso="${esc(p.id)}">Comentar este proceso</button></div></details>`;
+}
+
+/**
+ * Catalogo en modo lectura (version de revision): como esta armado el metodo,
+ * la escala, los procesos con sus pasos y el glosario de tipos de paso.
+ * La edicion vuelve con el modo administrador (fase 4).
+ */
 export function vCatalogo(st, d) {
-  const tipos = Object.entries(ESPECIFICACION_TIPOS).map(([t, campos]) => `<code>${t}</code>${campos.length ? ` (${campos.join(', ')})` : ''}`).join(', ');
+  const c = d.cat;
+  const editado = c !== d.base
+    ? `<div class="card aviso small">Este dispositivo usa un catálogo editado, no el publicado.<div class="fila"><button data-cat-reset>Volver al catálogo publicado</button></div></div>` : '';
+  const escala = c.niveles.slice().sort((a, b) => a.n - b.n).map(l =>
+    `<li style="border-left:8px solid ${color(l.n)}"><b>${l.n}</b> ${esc(l.nombre)}${l.original ? ` <span class="mut">(${esc(l.original)})</span>` : ''}</li>`).join('');
+  const glosario = Object.keys(ESPECIFICACION_TIPOS).map(t => `<li><b>${esc(t)}:</b> ${esc(GLOSARIO_TIPOS[t] || '(sin descripción)')}</li>`).join('');
+  const procesos = c.procesos.slice().sort((a, b) => a.numero - b.numero).map(fichaProceso).join('');
   return `<h1>Catálogo</h1>
-    <p>Los niveles y procesos viven en este JSON. Para agregar un proceso no hace falta tocar código: sumá un objeto en <code>procesos</code> con su rango y sus pasos.</p>
-    <div class="card small"><b>Tipos de paso y campos obligatorios:</b> ${tipos}. <code>reevaluar</code> va siempre al final. En los textos, <code>{dia}</code> es el número de vez que hacés ese proceso.</div>
-    <textarea id="catJson" class="json">${esc(JSON.stringify(d.cat, null, 2))}</textarea>
-    <div class="fila"><button class="pri" data-cat-guardar>Guardar</button><button data-cat-copiar>Copiar</button><button data-cat-reset>Restaurar original</button></div>
-    <pre class="small" id="msg"></pre>`;
+    <p>Así está cargado el método en la app (versión ${esc(c.version)}). Es de solo lectura: para proponer un cambio, usá <b>Comentar</b>; cada proceso tiene su propio botón.</p>
+    <p class="mut small" id="msg"></p>
+    ${editado}
+    <details class="card" open><summary><b>Cómo está armado</b></summary>${comoEstaArmado(c)}</details>
+    <details class="card"><summary><b>La escala</b> <span class="mut small">· 22 niveles</span></summary><ol class="lista-escala">${escala}</ol></details>
+    <h2>Procesos</h2>
+    ${procesos}
+    <details class="card"><summary><b>Tipos de paso</b></summary><ul class="small">${glosario}</ul></details>`;
+}
+
+/**
+ * Pantalla de la version de revision: como usarla, los comentarios guardados
+ * y el envio. Los comentarios ya enviados se muestran atenuados.
+ */
+export function vRevision(st, d) {
+  const cs = d.comentarios.slice().reverse();
+  const nuevos = d.comentarios.filter(c => !c.enviado).length;
+  const item = c => `<div class="card small${c.enviado ? ' enviado' : ''}">
+    <div><span class="chip">${esc(TIPOS_COMENTARIO[c.tipo] || c.tipo)}</span><span class="mut">${esc(c.fecha)}${c.enviado ? ' · enviado' : ''}</span></div>
+    <div class="mut">${esc(dondeTexto(c.contexto))}</div>
+    <p class="pre">${esc(c.texto)}</p>
+    <div class="fila"><button data-borrar-comentario="${c.id}">Borrar</button></div></div>`;
+  return `<h1>Revisión</h1>
+    <div class="card">
+      <p>Esta es una versión para revisar el método. Usala como la usaría una persona y anotá todo lo que te llame la atención.</p>
+      <ul class="small">
+        <li>El botón <b>Comentar</b> (abajo a la derecha) está en todas las pantallas y guarda dónde estabas: pantalla, proceso, paso y nivel.</li>
+        <li>Elegí si es una duda, un ajuste de forma (textos, nombres, orden de pantallas) o un ajuste estructural (rangos, pasos, criterio de recomendación).</li>
+        <li>Cuando quieras, tocá <b>Enviar comentarios</b>: se comparten por WhatsApp, mail u otra app.</li>
+        <li>Lo que registres queda solo en este celular.</li>
+      </ul>
+      <p class="small"><a href="${URL_GUIA}" target="_blank" rel="noopener">Guía completa de la revisión</a></p>
+    </div>
+    <div class="fila"><button class="pri" data-enviar-comentarios ${nuevos ? '' : 'disabled'}>Enviar comentarios${nuevos ? ` (${nuevos} nuevo${nuevos > 1 ? 's' : ''})` : ''}</button>
+      ${d.comentarios.length ? '<button data-enviar-todos>Reenviar todos</button>' : ''}</div>
+    <p class="mut small" id="msg"></p>
+    <h2>Tus comentarios</h2>
+    ${cs.length ? cs.map(item).join('') : '<p class="mut">Todavía no hay comentarios.</p>'}`;
+}
+
+/**
+ * Formulario del dialogo "Comentar" (vive fuera de #app para no perderse al
+ * redibujar). ctxTexto es la linea "Donde" que se va a guardar.
+ */
+export function formComentario(ctxTexto) {
+  return `<form method="dialog" id="formComentario">
+    <h2>Comentar</h2>
+    <p class="mut small">Se guarda con: ${esc(ctxTexto)}</p>
+    <fieldset class="tipos"><legend>Tipo</legend>
+      ${Object.entries(TIPOS_COMENTARIO).map(([k, v], i) => `<label class="opcion"><input type="radio" name="tipo" value="${k}" ${i === 0 ? 'checked' : ''}> ${esc(v)}</label>`).join('')}
+    </fieldset>
+    <label for="comTexto">Comentario</label>
+    <textarea id="comTexto" name="texto" placeholder="Qué viste, qué cambiarías y por qué"></textarea>
+    <p class="small" id="comMsg" role="alert"></p>
+    <div class="fila"><button type="button" data-comentario-cancelar>Cancelar</button><button type="button" class="pri" data-comentario-guardar>Guardar</button></div>
+  </form>`;
 }
 
 /** Pantalla de error fatal (catalogo ilegible). */

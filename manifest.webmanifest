@@ -1,0 +1,17 @@
+{
+  "name": "Navegador Emocional",
+  "short_name": "Nave-Emo",
+  "description": "Acompaña los 22 procesos de Ask and It Is Given: elegir el nivel de la escala emocional, recibir los procesos aplicables y registrar sesiones.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#13141c",
+  "theme_color": "#13141c",
+  "icons": [
+    {"src": "icons/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

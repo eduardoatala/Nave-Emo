@@ -3,18 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Escala emocional</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Navegador Emocional</title>
+<!-- PWA (fase 5): manifiesto, iconos y color de la barra del celular. -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#13141c">
+<link rel="icon" href="icons/icono-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icono-192.png">
+<!-- La fuente Figtree se sirve en local (fonts/) para que la app funcione sin conexion. -->
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header><nav>
+<header>
+<!-- Version de revision: la ve quien revisa el metodo (psicologa). -->
+<div class="revision-banda">Versión de revisión · tus comentarios van en <b>Revisión</b></div>
+<nav>
 <button data-vista="inicio" aria-current="true">Ahora</button>
 <button data-vista="historial">Historial</button>
 <button data-vista="catalogo">Catálogo</button>
+<button data-vista="revision">Revisión</button>
 </nav></header>
 <main class="wrap" id="app"><p class="mut">Cargando...</p></main>
+<!-- Comentarios de revision: fuera de #app para que no se pierdan al redibujar. -->
+<button class="fab" data-comentar aria-label="Comentar esta pantalla">Comentar</button>
+<dialog id="dlgComentario" aria-label="Comentar"></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -3,15 +3,19 @@
  * Orquesta los demas modulos; no contiene logica de ningun proceso.
  */
 import * as almacen from './almacen.js';
-import {cargarCatalogo, validarCatalogo} from './catalogo.js';
+import {cargarCatalogo} from './catalogo.js';
 import * as motor from './motor.js';
 import * as vistas from './vistas.js';
 import {hoy} from './util.js';
+import {contextoDe, dondeTexto, nuevoComentario, textoParaEnviar} from './revision.js';
 
 const $ = s => document.querySelector(s);
 
-/** Datos cargados: catalogo vigente, catalogo base, sesiones y aviso de carga. */
-const d = {cat: null, base: null, sesiones: [], aviso: ''};
+/** Datos cargados: catalogo vigente, catalogo base, sesiones, comentarios de revision y aviso de carga. */
+const d = {cat: null, base: null, sesiones: [], comentarios: [], aviso: ''};
+
+/** Contexto del comentario que se esta escribiendo (se fija al abrir el dialogo). */
+let ctxComentario = null;
 
 /** Estado de navegacion. ses = sesion en curso; res = ultima sesion terminada. */
 const st = {vista: 'inicio', tema: '', nivel: null, ses: null, res: null, verTodos: false};
@@ -25,7 +29,7 @@ const procesoDe = id => d.cat.procesos.find(p => p.id === id);
 function render() {
   const v = st.ses ? 'sesion' : st.vista;
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', String(!st.ses && b.dataset.vista === st.vista)));
-  const vistas_ = {sesion: vistas.vSesion, resultado: vistas.vResultado, historial: vistas.vHistorial, catalogo: vistas.vCatalogo};
+  const vistas_ = {sesion: vistas.vSesion, resultado: vistas.vResultado, historial: vistas.vHistorial, catalogo: vistas.vCatalogo, revision: vistas.vRevision};
   $('#app').innerHTML = (vistas_[v] || vistas.vInicio)(st, d);
   if (st.ses) motor.despuesDeRender(procesoDe(st.ses.proceso).pasos[st.ses.paso], st.ses);
 }
@@ -39,6 +43,79 @@ function msg(t) {
 /** Copia texto al portapapeles e informa el resultado. */
 function copiar(t) {
   navigator.clipboard?.writeText(t).then(() => msg('Copiado.'), () => msg('No se pudo copiar.'));
+}
+
+/** Muestra un aviso breve que no depende de la vista (#toast de index.html). */
+function toast(t) {
+  const el = $('#toast');
+  el.textContent = t;
+  el.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { el.hidden = true; }, 2500);
+}
+
+/**
+ * Abre el dialogo "Comentar" con el contexto actual (o el de un proceso del
+ * catalogo, si se toco "Comentar este proceso"). No redibuja la pantalla, asi
+ * que una sesion en curso no pierde nada.
+ */
+function abrirComentario(procesoId) {
+  ctxComentario = contextoDe(st, d.cat, procesoId);
+  const dlg = $('#dlgComentario');
+  dlg.innerHTML = vistas.formComentario(dondeTexto(ctxComentario));
+  dlg.showModal();
+  $('#comTexto').focus();
+}
+
+/** Valida y guarda el comentario del dialogo; ante un error lo muestra en el dialogo. */
+async function guardarComentarioDialogo() {
+  const form = $('#formComentario');
+  let c;
+  try {
+    c = nuevoComentario({tipo: form.tipo.value, texto: form.texto.value, contexto: ctxComentario, fecha: hoy()});
+    await almacen.guardarComentario(c);
+  } catch (e) {
+    $('#comMsg').textContent = e.message;
+    return;
+  }
+  d.comentarios.push(c);
+  $('#dlgComentario').close();
+  if (!st.ses && st.vista === 'revision') render();
+  toast('Comentario guardado.');
+}
+
+/**
+ * Envia comentarios como texto: con el menu de compartir del celular si existe
+ * (WhatsApp, mail...) y si no, copiandolos al portapapeles. Los que se enviaron
+ * quedan marcados para no repetirlos en el proximo envio.
+ * @param {boolean} todos true para reenviar todos; false para solo los nuevos
+ */
+async function enviarComentarios(todos) {
+  const lista = todos ? d.comentarios : d.comentarios.filter(c => !c.enviado);
+  if (!lista.length) { msg('No hay comentarios nuevos para enviar.'); return; }
+  const texto = textoParaEnviar(lista, d.cat.version);
+  let como;
+  try {
+    if (navigator.share) {
+      await navigator.share({title: 'Comentarios de revisión', text: texto});
+      como = 'Enviados.';
+    } else {
+      await navigator.clipboard.writeText(texto);
+      como = 'Copiados: pegalos en WhatsApp o en un mail.';
+    }
+  } catch (e) {
+    msg(e.name === 'AbortError' ? 'No se envió nada.' : 'No se pudo compartir ni copiar (' + e.message + ').');
+    return;
+  }
+  const fecha = hoy();
+  for (const c of lista) if (!c.enviado) c.enviado = fecha;
+  try {
+    await almacen.guardarComentarios(d.comentarios);
+  } catch (e) {
+    render(); msg(como + ' Pero no se pudo guardar la marca de enviados: ' + e.message);
+    return;
+  }
+  render(); msg(como);
 }
 
 /** Empieza una sesion de un proceso desde un nivel. */
@@ -81,6 +158,7 @@ async function terminar(fin) {
 
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.closest('dialog')) return; // el dialogo "Comentar" lee sus campos al guardar
   if (t.matches('[data-tema]')) { st.tema = t.value; return; }
   if (st.ses) motor.manejarInput(t, st.ses, procesoDe(st.ses.proceso).pasos[st.ses.paso]);
 });
@@ -89,6 +167,27 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
   const ds = b.dataset;
+  // Comentarios de revision: se atienden primero porque el boton y el dialogo
+  // estan disponibles tambien durante una sesion en curso.
+  if (ds.comentar !== undefined) { abrirComentario(); return; }
+  if (ds.comentarProceso) { abrirComentario(ds.comentarProceso); return; }
+  if (ds.comentarioCancelar !== undefined) { $('#dlgComentario').close(); return; }
+  if (ds.comentarioGuardar !== undefined) { await guardarComentarioDialogo(); return; }
+  if (ds.enviarComentarios !== undefined) { await enviarComentarios(false); return; }
+  if (ds.enviarTodos !== undefined) { await enviarComentarios(true); return; }
+  if (ds.borrarComentario) {
+    if (!confirm('¿Borrar este comentario? No se puede deshacer.')) return;
+    const lista = d.comentarios.filter(c => String(c.id) !== ds.borrarComentario);
+    try {
+      await almacen.guardarComentarios(lista);
+    } catch (err) {
+      msg('No se pudo borrar: ' + err.message);
+      return;
+    }
+    d.comentarios = lista;
+    render();
+    return;
+  }
   if (ds.vista) {
     if (st.ses && !confirm('¿Salir del proceso? Lo que escribiste en esta sesión se pierde.')) return;
     motor.detenerTimer();
@@ -134,34 +233,33 @@ document.addEventListener('click', async e => {
   }
 
   if (ds.copiarHist !== undefined) { copiar(JSON.stringify(await almacen.exportar(), null, 2)); return; }
-  if (ds.catCopiar !== undefined) { copiar($('#catJson').value); return; }
+  // Version de revision: el catalogo es de solo lectura. Solo queda descartar un
+  // catalogo editado antes en este dispositivo. La edicion (antes un JSON crudo,
+  // con validarCatalogo antes de guardar) vuelve con el modo administrador (fase 4).
   if (ds.catReset !== undefined) {
     await almacen.borrarCatalogo();
     d.cat = d.base;
-    render(); msg('Catálogo original restaurado.');
+    render(); msg('Catálogo publicado restaurado.');
     return;
-  }
-  if (ds.catGuardar !== undefined) {
-    let c;
-    try { c = JSON.parse($('#catJson').value); } catch (err) { msg('No se guardó: el JSON no es válido (' + err.message + ').'); return; }
-    const errores = validarCatalogo(c);
-    if (errores.length) { msg('No se guardó. Errores:\n' + errores.join('\n')); return; }
-    try {
-      await almacen.guardarCatalogo(c);
-      d.cat = c;
-      msg('Guardado.');
-    } catch (err) {
-      d.cat = c;
-      msg('Se aplicó, pero no se pudo guardar: ' + err.message);
-    }
   }
 });
 
-/** Arranque: carga catalogo y sesiones; si falla, muestra el error. */
+/**
+ * Registra el service worker (sw.js) para que la app funcione sin conexion.
+ * Si el navegador no lo permite, la app sigue andando con conexion.
+ */
+function registrarServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('[ERROR] No se pudo registrar el modo sin conexión:', e.message));
+}
+
+/** Arranque: carga catalogo, sesiones y comentarios; si falla, muestra el error. */
 async function iniciar() {
+  registrarServiceWorker();
   try {
     Object.assign(d, await cargarCatalogo(almacen));
     d.sesiones = await almacen.listarSesiones();
+    d.comentarios = await almacen.listarComentarios();
     render();
   } catch (e) {
     $('#app').innerHTML = vistas.vError(e.message);

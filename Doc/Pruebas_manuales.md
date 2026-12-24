@@ -51,6 +51,32 @@ Casos para probar en la app la logica que el libro deja abierta o que se decidio
 | E1 | Con un mismo proceso: una sesion completa de 10 a 8 y otra discontinuada ("Peor", marcar 12). | En Historial, "Que te funciona": "+2.0 escalones (1 sesion completa) · 1 discontinuada". En su tarjeta: "te sube 2.0 en promedio (1)" y "1 discontinuada". |
 | E2 | Con un proceso sin usar, solo una sesion discontinuada. | En Historial: "sin sesiones completas · 1 discontinuada", sin barra. En su tarjeta: solo "1 discontinuada". |
 
+## Version de revision (2026-12-24)
+Probar en la PC (F5) y despues en el celular con la URL publicada. `pruebas.html` cubre la parte automatica (catalogo legible, contexto y texto de los comentarios, vistas nuevas).
+
+### R. Comentarios
+| # | Que hacer | Que deberia verse |
+|---|---|---|
+| R1 | En "Ahora", elegir el nivel 12 y tocar "Comentar". | Dialogo con "Se guarda con: Ahora · nivel 12", los tres tipos (Duda marcada) y el campo de texto con el cursor. |
+| R2 | Tocar "Guardar" sin escribir nada. | Mensaje en rojo "Escribi el comentario antes de guardarlo." El dialogo no se cierra. |
+| R3 | Escribir algo, elegir "Ajuste de forma" y guardar. | Se cierra el dialogo y aparece "Comentario guardado." abajo. |
+| R4 | Empezar un proceso, escribir en un paso, ir al paso 2 y comentar. | "Se guarda con: Sesion en curso · #N nombre · paso 2 de M (tipo) · nivel X". Al cerrar, lo escrito en la sesion sigue ahi. |
+| R5 | Durante la sesion, "Peor" y comentar en la pantalla de discontinuar. | El contexto termina en "(discontinuar)". |
+| R6 | En "Catalogo", abrir un proceso y tocar "Comentar este proceso". | "Se guarda con: Catalogo · #N nombre", sin nivel. |
+| R7 | Ir a "Revision". | Los comentarios, del mas nuevo al mas viejo, con tipo, fecha y donde. El boton dice "Enviar comentarios (N nuevos)". |
+| R8 | En el celular, tocar "Enviar comentarios". | Se abre el menu de compartir (WhatsApp, mail...). Al volver: "Enviados.", los comentarios quedan atenuados con "enviado" y el boton queda deshabilitado. En la PC, sin menu de compartir: "Copiados: pegalos en WhatsApp o en un mail." |
+| R9 | Abrir el menu de compartir y cancelarlo. | "No se envio nada." Los comentarios siguen como nuevos. |
+| R10 | "Reenviar todos" y borrar un comentario. | Reenviar comparte todos, tambien los enviados. Borrar pide confirmacion y lo quita. |
+
+### S. Catalogo legible, PWA y sin conexion
+| # | Que hacer | Que deberia verse |
+|---|---|---|
+| S1 | Ir a "Catalogo". | "Como esta armado" abierto, "La escala" con los 22 niveles y el nombre original, los 22 procesos cerrados y "Tipos de paso". Sin JSON ni botones de guardar. |
+| S2 | Abrir un proceso con registro (#5 "El juego de la prosperidad"). | Pasos en castellano; el registro dice "Presupuesto de 1.000 por dia de practica". Ningun texto con `{dia}`. |
+| S3 | En el celular (Chrome), abrir la URL publicada y "Agregar a la pantalla principal" o "Instalar app". | Icono de la escalera de colores con el nombre "Nave-Emo"; abre sin la barra del navegador. |
+| S4 | Usar la app una vez, poner el celular en modo avion y abrirla. | Abre y funciona igual, con la fuente Figtree. `pruebas.html` tambien abre y da [OK]. |
+| S5 | Volver a tener conexion despues de publicar un cambio y abrir la app dos veces. | La segunda vez ya muestra el cambio (el service worker trae primero lo publicado). |
+
 ## Decisiones pendientes detectadas al probar
 - **P1. Nivel acotado fuera del rango del proceso.** El #22 es para los niveles 17 a 22, pero el paso `acotar` puede terminar en un nivel alto (por ejemplo, 3). La sesion seguia sin aviso.
   - **Resuelta (usuario, 2026-12-23): avisar y dejar elegir.** Se muestra un aviso con dos botones: "Seguir igual" (pasa al paso siguiente) y "Ver procesos para el N" (vuelve a la pantalla principal con ese nivel y descarta la sesion). Si sigue, la sesion se guarda con `fueraDeRango: true` y el historial la marca "fuera de rango". Casos A7 a A9.

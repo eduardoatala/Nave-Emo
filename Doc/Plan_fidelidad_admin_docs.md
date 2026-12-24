@@ -73,9 +73,18 @@ Hallazgos ya verificados en el original:
   - P2: `efectividad` promedia solo las sesiones completas y cuenta aparte las discontinuadas (`{prom, n, disc}`). A revisar con la psicologa.
   - P3: el control queda visible desde el primer paso; cuando usarlo es responsabilidad de la persona.
 
+## Version de revision (2026-12-24, adelanta partes de las fases 5 y 6)
+Decision del usuario: entregar a la psicologa la version funcional de la fase 2 para que la use y mande dudas y ajustes, de forma o estructurales, antes de las fases 3 y 4. Varias decisiones de esas fases dependen de su opinion (rol del auditor, criterios de anulacion, reinicio por ciclos).
+- **Comentarios en la app** (eleccion del usuario entre boton en la app, planilla de Google o CSV). Boton flotante "Comentar" en todas las pantallas. Guarda tipo (duda, ajuste de forma, ajuste estructural), texto y contexto (pantalla, proceso, paso y nivel). La pestaña "Revision" los lista y los envia como texto con el menu de compartir del celular (o el portapapeles). Clave `egn.comentarios`; tambien salen en "Copiar datos". Modulo `js/revision.js`.
+- **Catalogo de solo lectura y legible** (usuario: legible para la psicologa, con una descripcion funcional de la estructura en la app y el metodo). Reemplaza el editor de JSON: "Como esta armado", la escala con el nombre original, una ficha por proceso con sus pasos descriptos en castellano y el glosario de tipos de paso. Cada ficha tiene "Comentar este proceso".
+- **PWA de la fase 5:** manifiesto ("Navegador Emocional", nombre corto "Nave-Emo"), iconos de 192 y 512 px (y maskable), `sw.js` con "primero la red" y Figtree en local. Banda "Version de revision" arriba.
+- **Guia de la fase 6, reducida:** `Doc/Guia_revision.md`, para la psicologa.
+- **Pendiente con OK del usuario:** revisar que el repo no tenga datos personales, pasar `claude_dev` a `main`, hacer publico el repo y activar Pages.
+- **Pruebas:** `pruebas.html` (catalogo legible, comentarios y vistas nuevas) y casos manuales R1 a R10 y S1 a S5 de `Doc/Pruebas_manuales.md`.
+
 ## Fase 3 - Almacenamiento y respaldo (base del modo admin)
 - `js/almacen.js`:
-  - Pasa a IndexedDB sin cambiar la interfaz y migra una sola vez desde localStorage (`egn.sesiones`, `egn.catalogo`, `egn.registros`).
+  - Pasa a IndexedDB sin cambiar la interfaz y migra una sola vez desde localStorage (`egn.sesiones`, `egn.catalogo`, `egn.registros` y `egn.comentarios`, de la version de revision: los comentarios de la psicologa no se pueden perder).
   - Agrega `importar(archivo)`, que valida antes de escribir, y el almacen `ajustes`.
 - **Esquema de datos del usuario (decisiones del usuario, 2026-12-24).** Se define completo en esta fase para migrar una sola vez.
   - **Temas.** Se guardan aparte: `{id, nombre, clave, estado: 'activo'|'inactivo', creado}`.
@@ -92,7 +101,7 @@ Hallazgos ya verificados en el original:
 
 ## Fase 4 - Modo administrador con registro de ajustes
 - **Acceso.** Entrada "Administrar" protegida con un PIN. El PIN se define la primera vez y se guarda como hash SHA-256 (crypto.subtle). Hay que avisar en la UI que solo evita cambios por accidente.
-- **Edicion.** Formularios por nivel (nombre), por proceso (nombre, resumen, cuando, rango, minutos, aviso) y por paso (textos y parametros segun `ESPECIFICACION_TIPOS` de `js/motor.js`). Se reemplaza el editor de JSON crudo de `vCatalogo`.
+- **Edicion.** Formularios por nivel (nombre), por proceso (nombre, resumen, cuando, rango, minutos, aviso) y por paso (textos y parametros segun `ESPECIFICACION_TIPOS` de `js/motor.js`). El editor de JSON crudo de `vCatalogo` ya se quito en la version de revision (hoy la vista es de solo lectura); los formularios se suman a esa vista detras del PIN.
 - **Registro.** Cada cambio guarda un asiento `{id, fecha, autor, ruta: "procesos.caja.pasos.2.prompt", antes, despues, motivo}`. El motivo es obligatorio. Antes de guardar se aplica `validarCatalogo` de `js/catalogo.js`.
 - **Salida.** La psicologa exporta `ajustes_AAAAMMDD.json` y ve el efecto en la app al instante.
 - **Integracion.** `herramientas/aplicar_ajustes.py` aplica el JSON al `data/catalogo.json` del repo, valida, sube la `version` y agrega las entradas a `Doc/Registro_ajustes.md` (la historia de cambios metodologicos).

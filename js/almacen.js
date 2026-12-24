@@ -6,7 +6,7 @@
  * Capacitor, cambiando solo este archivo.
  */
 
-const CLAVES = {sesiones: 'egn.sesiones', catalogo: 'egn.catalogo', registros: 'egn.registros'};
+const CLAVES = {sesiones: 'egn.sesiones', catalogo: 'egn.catalogo', registros: 'egn.registros', comentarios: 'egn.comentarios'};
 
 /** Lee y parsea una clave; devuelve el valor por defecto si no existe o falla. */
 function leer(clave, porDefecto) {
@@ -69,6 +69,27 @@ export async function guardarRegistros(procesoId, registros) {
   escribir(CLAVES.registros, todos);
 }
 
+/**
+ * Comentarios de revision (version de revision para la psicologa).
+ * Cada uno: {id, fecha, tipo: 'duda'|'forma'|'estructura', texto, contexto, enviado: fecha|null}.
+ * @returns {Promise<object[]>} comentarios en orden cronologico
+ */
+export async function listarComentarios() {
+  return leer(CLAVES.comentarios, []);
+}
+
+/** Agrega un comentario de revision. */
+export async function guardarComentario(comentario) {
+  const todos = leer(CLAVES.comentarios, []);
+  todos.push(comentario);
+  escribir(CLAVES.comentarios, todos);
+}
+
+/** Reemplaza la lista completa de comentarios (marcar enviados, borrar uno). */
+export async function guardarComentarios(lista) {
+  escribir(CLAVES.comentarios, lista);
+}
+
 /** @returns {Promise<object>} todos los datos del usuario, para respaldo */
 export async function exportar() {
   return {
@@ -76,6 +97,7 @@ export async function exportar() {
     fecha: new Date().toISOString(),
     sesiones: leer(CLAVES.sesiones, []),
     registros: leer(CLAVES.registros, {}),
-    catalogo: leer(CLAVES.catalogo, null)
+    catalogo: leer(CLAVES.catalogo, null),
+    comentarios: leer(CLAVES.comentarios, [])
   };
 }

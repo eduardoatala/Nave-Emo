@@ -6,8 +6,10 @@
  * Usan el catalogo real (data/catalogo.json), asi que tambien verifican los datos.
  */
 import {recomendar, ultimoPeor, fuePeor, siguienteProceso, efectividad} from './recomendador.js';
-import {preguntaAcotar, responderAcotar, secuenciaAcotar} from './motor.js';
+import {preguntaAcotar, responderAcotar, secuenciaAcotar, describirPaso, DESCRIPCION_TIPOS, GLOSARIO_TIPOS, ESPECIFICACION_TIPOS} from './motor.js';
+import {contextoDe, dondeTexto, nuevoComentario, textoParaEnviar} from './revision.js';
 import {validarCatalogo} from './catalogo.js';
+import {vCatalogo, vRevision, formComentario} from './vistas.js';
 
 const resultados = [];
 
@@ -103,6 +105,58 @@ function correr(cat) {
     igual('acotar: siempre el polo 1 -> tramo 1 y 2', preguntaAcotar(paso, acotar(paso, [1, 1, 1, 1, 1])), {tipo: 'tramo', niveles: [1, 2]});
     igual('acotar: marca el nivel final', acotar(paso, [22, 22, 14, 15]).nivel, 15);
     igual('acotar: ignora un nivel fuera del tramo', acotar(paso, [22, 22, 14, 20]).nivel, null);
+  });
+
+  // Version de revision: catalogo legible (describirPaso y glosario).
+  prueba('catalogo legible: todos los pasos se describen', () => {
+    const pasos = cat.procesos.flatMap(p => p.pasos.map((paso, i) => ({p, i, x: describirPaso(paso)})));
+    const malos = pasos.filter(({x}) => !x.titulo || x.titulo.startsWith('Tipo de paso desconocido') || /undefined|\{dia/.test(x.titulo + x.detalle));
+    igual('catalogo legible: pasos sin descripcion, con "undefined" o con {dia} crudo', malos.map(({p, i}) => `#${p.numero} paso ${i + 1}`), []);
+    igual('catalogo legible: cada tipo de paso tiene descripcion y glosario',
+      Object.keys(ESPECIFICACION_TIPOS).filter(t => !DESCRIPCION_TIPOS[t] || !GLOSARIO_TIPOS[t]), []);
+    igual('catalogo legible: {dia*1000} se muestra como texto',
+      describirPaso({tipo: 'info', texto: 'Hoy {dia} y {dia*1000}'}).detalle, 'Hoy [día de práctica] y [día de práctica × 1000]');
+  });
+
+  // Version de revision: comentarios con contexto.
+  prueba('comentarios: contexto y envio', () => {
+    const p1 = cat.procesos.find(p => p.numero === 1);
+    const enSesion = {vista: 'inicio', nivel: 6, ses: {proceso: p1.id, paso: 1, actual: 5}, res: null};
+    const ctx = contextoDe(enSesion, cat);
+    igual('comentarios: contexto en una sesion', dondeTexto(ctx), `Sesión en curso · #1 ${p1.nombre} · paso 2 de ${p1.pasos.length} (${p1.pasos[1].tipo}) · nivel 5`);
+    igual('comentarios: contexto de un proceso desde el catalogo (sin nivel)',
+      dondeTexto(contextoDe({vista: 'catalogo', nivel: 6, ses: null}, cat, p1.id)), `Catálogo · #1 ${p1.nombre}`);
+    igual('comentarios: contexto en Ahora con nivel elegido', dondeTexto(contextoDe({vista: 'inicio', nivel: 12, ses: null}, cat)), 'Ahora · nivel 12');
+    igual('comentarios: contexto de la pantalla de discontinuar',
+      contextoDe({vista: 'inicio', nivel: 6, ses: {proceso: p1.id, paso: 1, actual: 6, discontinuar: true}}, cat).tipoPaso, 'discontinuar');
+    let error = '';
+    try { nuevoComentario({tipo: 'duda', texto: '   ', contexto: ctx, fecha: 'f'}); } catch (e) { error = e.message; }
+    igual('comentarios: rechaza un comentario vacio', error, 'Escribí el comentario antes de guardarlo.');
+    error = '';
+    try { nuevoComentario({tipo: 'otro', texto: 'x', contexto: ctx, fecha: 'f'}); } catch (e) { error = e.message; }
+    igual('comentarios: rechaza un tipo inexistente', error, 'Elegí el tipo de comentario.');
+    const c = nuevoComentario({tipo: 'estructura', texto: ' El rango parece corto. ', contexto: ctx, fecha: '2026-12-24 10:00', id: 7});
+    igual('comentarios: comentario nuevo sin enviar y con el texto recortado', [c.texto, c.enviado], ['El rango parece corto.', null]);
+    igual('comentarios: texto para enviar', textoParaEnviar([c], 3),
+      `Comentarios de revisión · Navegador Emocional (catálogo v3) · 1 comentario\n\n1. [Ajuste estructural] 2026-12-24 10:00\nDónde: ${dondeTexto(ctx)}\nEl rango parece corto.`);
+  });
+
+  // Version de revision: las vistas nuevas se dibujan sin errores.
+  prueba('vistas de revision: se dibujan', () => {
+    const d = {cat, base: cat, sesiones: [], comentarios: [], aviso: ''};
+    const h = vCatalogo({}, d);
+    igual('vistas: el catalogo muestra los 22 procesos con su boton Comentar', (h.match(/data-comentar-proceso=/g) || []).length, 22);
+    igual('vistas: el catalogo no ofrece editar JSON', /catJson|data-cat-guardar/.test(h), false);
+    igual('vistas: el catalogo publicado no muestra el aviso de catalogo editado', h.includes('data-cat-reset'), false);
+    igual('vistas: con un catalogo editado se ofrece volver al publicado', vCatalogo({}, {...d, cat: {...cat}}).includes('data-cat-reset'), true);
+    const r0 = vRevision({}, d);
+    igual('vistas: revision sin comentarios deshabilita Enviar', /data-enviar-comentarios disabled/.test(r0), true);
+    const com = [{id: 1, fecha: 'f1', tipo: 'duda', texto: 'a', contexto: {pantalla: 'inicio'}, enviado: 'f2'},
+      {id: 2, fecha: 'f3', tipo: 'forma', texto: 'b', contexto: {pantalla: 'historial'}, enviado: null}];
+    const r1 = vRevision({}, {...d, comentarios: com});
+    igual('vistas: revision cuenta solo los nuevos', r1.includes('Enviar comentarios (1 nuevo)'), true);
+    igual('vistas: revision muestra los dos comentarios', (r1.match(/data-borrar-comentario=/g) || []).length, 2);
+    igual('vistas: el formulario ofrece los tres tipos', (formComentario('Ahora').match(/name="tipo"/g) || []).length, 3);
   });
 }
 

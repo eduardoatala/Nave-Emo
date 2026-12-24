@@ -4,6 +4,9 @@
  * El catalogo base vive en data/catalogo.json. El usuario puede guardar una
  * version editada (vista Catalogo); esa version se usa solo si es valida y no
  * es anterior a la del archivo base.
+ * En la version de revision la vista Catalogo es de solo lectura: un catalogo
+ * editado antes se sigue respetando y se puede descartar desde esa vista. La
+ * edicion vuelve con el modo administrador (fase 4).
  */
 import {ESPECIFICACION_TIPOS} from './motor.js';
 
@@ -92,7 +95,7 @@ export async function cargarCatalogo(almacen) {
   const guardado = await almacen.leerCatalogo();
   if (!guardado) return {cat: base, base, aviso: ''};
   if ((guardado.version || 0) < base.version) {
-    return {cat: base, base, aviso: `Tu catálogo editado era de una versión anterior (${guardado.version || 1}); se usa el nuevo (${base.version}). Podés volver a editarlo en Catálogo.`};
+    return {cat: base, base, aviso: `Tu catálogo editado era de una versión anterior (${guardado.version || 1}); se usa el nuevo (${base.version}).`};
   }
   const errGuardado = validarCatalogo(guardado);
   if (errGuardado.length) return {cat: base, base, aviso: 'Tu catálogo editado tiene errores y no se usó: ' + errGuardado[0]};
