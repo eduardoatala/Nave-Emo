@@ -28,7 +28,7 @@ Casos para probar en la app la logica que el libro deja abierta o que se decidio
 | B1 | En cualquier proceso, tocar "Igual o mejor". | "Anotado. Igual o mejor ya es avance". El proceso sigue. |
 | B2 | Tocar "Peor". | Pantalla para marcar como te sentis, con "Seguir con este proceso". |
 | B3 | Tocar "Seguir con este proceso". | Vuelve al mismo paso, sin perder lo escrito. |
-| B4 | Tocar "Peor" y marcar un nivel. | Resultado "Lo dejaste a tiempo" y un bloque "Siguiente proceso". En Historial, la sesion figura como "discontinuada". |
+| B4 | Tocar "Peor" y marcar un nivel. | Resultado "Lo dejaste a tiempo" y un bloque "Siguiente proceso sugerido". En Historial, la sesion figura como "discontinuada". |
 
 ### C. Siguiente proceso de numero mayor
 | # | Que hacer | Que deberia verse |
@@ -41,7 +41,7 @@ Casos para probar en la app la logica que el libro deja abierta o que se decidio
 | # | Que hacer | Que deberia verse |
 |---|---|---|
 | D1 | Nivel 12, terminar un proceso y reevaluar en 12. | "Te quedaste en el mismo nivel" y "Sentirte igual tambien cuenta". Ofrece procesos para seguir desde 12. |
-| D2 | Tema "plata", nivel 12, terminar "La rueda" (#17) y reevaluar en 14 (peor, sin usar el control). | "Bajaste un poco" y el bloque "Siguiente proceso". |
+| D2 | Tema "plata", nivel 12, terminar "La rueda" (#17) y reevaluar en 14 (peor, sin usar el control). | "Bajaste un poco", el texto que deja la eleccion a la persona y sugiere consultar al terapeuta, y el bloque "Siguiente proceso sugerido". |
 | D3 | Volver al inicio, mismo tema "plata", nivel 12. | Los procesos siguen de menor a mayor numero. La rueda dice "la ultima vez te sentiste peor"; el #18 y siguientes dicen "numero mayor". |
 | D4 | Igual que D3 pero con tema "trabajo". | Sin esas etiquetas: solo cuenta el mismo tema. |
 
@@ -76,6 +76,19 @@ Probar en la PC (F5) y despues en el celular con la URL publicada. `pruebas.html
 | S3 | En el celular (Chrome), abrir la URL publicada y "Agregar a la pantalla principal" o "Instalar app". | Icono de la escalera de colores con el nombre "Nave-Emo"; abre sin la barra del navegador. |
 | S4 | Usar la app una vez, poner el celular en modo avion y abrirla. | Abre y funciona igual, con la fuente Figtree. `pruebas.html` tambien abre y da [OK]. |
 | S5 | Volver a tener conexion despues de publicar un cambio y abrir la app dos veces. | La segunda vez ya muestra el cambio (el service worker trae primero lo publicado). |
+
+### T. Ajustes de la prueba en el celular (2026-12-25)
+Los casos T1 a T5 hay que probarlos en el celular, con la app instalada.
+| # | Que hacer | Que deberia verse |
+|---|---|---|
+| T1 | En el paso 3 de un proceso, flecha atras. Repetir hasta el paso 1 y una vez mas. | Vuelve de a un paso, sin perder lo escrito. En el paso 1 pide confirmar la salida. |
+| T2 | En "Historial", flecha atras; en "Ahora", flecha atras dos veces. | Vuelve a "Ahora"; despues avisa "Toca atras otra vez para salir de la app." y la segunda vez sale. Tocar la pantalla quita el aviso. Recien abierta y sin tocar nada, atras sale directo. |
+| T3 | Durante una sesion, deslizar el dedo hacia abajo desde arriba de la pantalla. | No se recarga. |
+| T4 | En un paso con cronometro: "+1 min", "Iniciar" y esperar el final sin tocar (volumen multimedia alto). | Suma un minuto; la pantalla no se apaga; al llegar a "Listo" suenan dos tonos suaves. |
+| T5 | Con el cronometro en "Listo", tocar "+1 min". | Sigue contando un minuto mas y vuelve a sonar. |
+| T6 | Con sesiones en "trabajo", escribir "Trabajo" y despues "empleo". | "Este tema ya tiene N sesiones"; con "empleo", ofrece el boton "trabajo". |
+| T7 | Tema "empleo", nivel 7. | Los procesos van por numero, con "#N" delante, y arriba "Relacionados con tu tema: #..." |
+| T8 | Hacer un proceso completo. | Arriba, "Sesion en curso · se registra al marcar la emocion final". Al terminar, "Sesion registrada en el historial." |
 
 ## Decisiones pendientes detectadas al probar
 - **P1. Nivel acotado fuera del rango del proceso.** El #22 es para los niveles 17 a 22, pero el paso `acotar` puede terminar en un nivel alto (por ejemplo, 3). La sesion seguia sin aviso.

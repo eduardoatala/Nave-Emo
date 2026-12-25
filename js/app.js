@@ -7,6 +7,7 @@ import {cargarCatalogo} from './catalogo.js';
 import * as motor from './motor.js';
 import * as vistas from './vistas.js';
 import {hoy} from './util.js';
+import {accionAtras, iniciarAtras} from './navegacion.js';
 import {contextoDe, dondeTexto, nuevoComentario, textoParaEnviar} from './revision.js';
 
 const $ = s => document.querySelector(s);
@@ -31,6 +32,7 @@ function render() {
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', String(!st.ses && b.dataset.vista === st.vista)));
   const vistas_ = {sesion: vistas.vSesion, resultado: vistas.vResultado, historial: vistas.vHistorial, catalogo: vistas.vCatalogo, revision: vistas.vRevision};
   $('#app').innerHTML = (vistas_[v] || vistas.vInicio)(st, d);
+  $('#sesionBanda').hidden = !st.ses;
   if (st.ses) motor.despuesDeRender(procesoDe(st.ses.proceso).pasos[st.ses.paso], st.ses);
 }
 
@@ -45,13 +47,46 @@ function copiar(t) {
   navigator.clipboard?.writeText(t).then(() => msg('Copiado.'), () => msg('No se pudo copiar.'));
 }
 
-/** Muestra un aviso breve que no depende de la vista (#toast de index.html). */
-function toast(t) {
+/**
+ * Muestra un aviso breve que no depende de la vista (#toast de index.html).
+ * @param {string} t texto
+ * @param {boolean} [fijo] true para dejarlo hasta el proximo toque en la pantalla
+ */
+function toast(t, fijo = false) {
   const el = $('#toast');
   el.textContent = t;
   el.hidden = false;
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { el.hidden = true; }, 2500);
+  if (!fijo) toast.timer = setTimeout(() => { el.hidden = true; }, 2500);
+}
+
+/** Vuelve al paso anterior de la sesion en curso. */
+function pasoAnterior() {
+  motor.detenerTimer();
+  st.ses.paso--;
+  st.ses.timer = null;
+  render();
+}
+
+/** Pide confirmar la salida de una sesion en curso, porque se pierde lo escrito. */
+const confirmarSalida = () => confirm('¿Salir del proceso? Lo que escribiste en esta sesión se pierde.');
+
+/**
+ * Atiende la flecha atras del celular (ver navegacion.js).
+ * @returns {boolean} false si ya no queda adonde volver (el proximo "atras" sale)
+ */
+function atras() {
+  const dlg = $('#dlgComentario');
+  if (dlg.open) { dlg.close(); return true; }
+  switch (accionAtras(st)) {
+    case 'seguirProceso': st.ses.discontinuar = false; render(); return true;
+    case 'pasoAnterior': pasoAnterior(); return true;
+    case 'salirSesion':
+      if (confirmarSalida()) { motor.detenerTimer(); st.ses = null; render(); }
+      return true;
+    case 'inicio': st.vista = 'inicio'; render(); scrollTo(0, 0); return true;
+    default: toast('Tocá atrás otra vez para salir de la app.', true); return false;
+  }
 }
 
 /**
@@ -159,8 +194,23 @@ async function terminar(fin) {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.closest('dialog')) return; // el dialogo "Comentar" lee sus campos al guardar
-  if (t.matches('[data-tema]')) { st.tema = t.value; return; }
+  if (t.matches('[data-tema]')) {
+    // Se redibuja solo lo que depende del tema: el campo conserva el cursor.
+    st.tema = t.value;
+    $('#temaInfo').innerHTML = vistas.temaHTML(st, d);
+    $('#recs').innerHTML = vistas.recomendacionesHTML(st, d);
+    return;
+  }
   if (st.ses) motor.manejarInput(t, st.ses, procesoDe(st.ses.proceso).pasos[st.ses.paso]);
+});
+
+// Un aviso fijo se va con el primer toque (en captura: antes de que el toque muestre otro).
+document.addEventListener('click', () => { $('#toast').hidden = true; }, true);
+
+// Recargar o cerrar la pagina con una sesion en curso (o un comentario a medio
+// escribir) pide confirmacion. El gesto de deslizar para refrescar se anula en app.css.
+window.addEventListener('beforeunload', e => {
+  if (st.ses || $('#dlgComentario').open) e.preventDefault();
 });
 
 document.addEventListener('click', async e => {
@@ -189,7 +239,7 @@ document.addEventListener('click', async e => {
     return;
   }
   if (ds.vista) {
-    if (st.ses && !confirm('¿Salir del proceso? Lo que escribiste en esta sesión se pierde.')) return;
+    if (st.ses && !confirmarSalida()) return;
     motor.detenerTimer();
     st.ses = null; st.vista = ds.vista;
     render(); scrollTo(0, 0);
@@ -201,6 +251,7 @@ document.addEventListener('click', async e => {
     $('.meta')?.scrollIntoView({behavior: 'smooth', block: 'start'});
     return;
   }
+  if (ds.temaUsar !== undefined) { st.tema = ds.temaUsar; render(); return; }
   if (ds.verTodos !== undefined) { st.verTodos = !st.verTodos; render(); return; }
   if (ds.empezar) { await empezar(ds.empezar, st.nivel); return; }
   if (ds.seguir) { await empezar(ds.seguir, st.res.fin); return; }
@@ -208,7 +259,7 @@ document.addEventListener('click', async e => {
   const s = st.ses;
   if (s) {
     if (ds.cancelar !== undefined) { motor.detenerTimer(); st.ses = null; render(); return; }
-    if (ds.atras !== undefined) { motor.detenerTimer(); s.paso--; render(); return; }
+    if (ds.atras !== undefined) { pasoAnterior(); return; }
     if (ds.sig !== undefined) { motor.detenerTimer(); s.paso++; s.timer = null; render(); scrollTo(0, 0); return; }
     if (ds.fin) { await terminar(+ds.fin); return; }
     if (ds.control) {
@@ -256,6 +307,7 @@ function registrarServiceWorker() {
 /** Arranque: carga catalogo, sesiones y comentarios; si falla, muestra el error. */
 async function iniciar() {
   registrarServiceWorker();
+  iniciarAtras(atras);
   try {
     Object.assign(d, await cargarCatalogo(almacen));
     d.sesiones = await almacen.listarSesiones();

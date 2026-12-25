@@ -34,6 +34,43 @@ export function efectividad(id, sesiones) {
 }
 
 /**
+ * Clave de comparacion de un tema: sin mayusculas, acentos ni espacios de mas.
+ * "Trabajo" y "trabajo " son el mismo tema. Es la misma `clave` prevista para
+ * los temas de la fase 3.
+ */
+export const claveTema = t => String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ');
+
+/**
+ * Sesiones ya registradas en un tema, para avisar que se continua en el mismo historial.
+ * @returns {{n: number, ultima: object}|null} null si el tema esta vacio o es nuevo
+ */
+export function historialDelTema(sesiones, tema) {
+  const clave = claveTema(tema);
+  if (!clave) return null;
+  const ss = sesiones.filter(x => claveTema(x.tema) === clave);
+  return ss.length ? {n: ss.length, ultima: ss.at(-1)} : null;
+}
+
+/**
+ * Temas ya usados que se parecen al escrito: comparten una etiqueta del catalogo
+ * ("empleo" y "trabajo"). Solo se sugieren; no se unen solos, porque cada tema
+ * puede tener una emocion distinta (Original, p. 42 y p. 56).
+ * @returns {string[]} nombres, del usado mas recientemente al mas antiguo
+ */
+export function temasParecidos(sesiones, tema, etiquetas = {}) {
+  const etqs = etiquetasDelTema(tema, etiquetas);
+  const vistos = new Set([claveTema(tema), '']);
+  const res = [];
+  for (const x of sesiones.slice().reverse()) {
+    const clave = claveTema(x.tema);
+    if (vistos.has(clave)) continue;
+    vistos.add(clave);
+    if ([...etiquetasDelTema(x.tema, etiquetas)].some(e => etqs.has(e))) res.push(x.tema);
+  }
+  return res;
+}
+
+/**
  * Etiquetas de tema que aparecen en el texto libre del usuario.
  * @param {string} tema texto escrito por el usuario
  * @param {object} etiquetas {etiqueta: [palabras clave]} del catalogo
@@ -65,8 +102,8 @@ export function fuePeor(x) {
  * @returns {string|null} id del proceso que no ayudo
  */
 export function ultimoPeor(sesiones, tema) {
-  const t = String(tema || '').trim().toLowerCase();
-  const delTema = sesiones.filter(x => x.fin != null && String(x.tema || '').trim().toLowerCase() === t);
+  const t = claveTema(tema);
+  const delTema = sesiones.filter(x => x.fin != null && claveTema(x.tema) === t);
   const ult = delTema[delTema.length - 1];
   return ult && fuePeor(ult) ? ult.proceso : null;
 }

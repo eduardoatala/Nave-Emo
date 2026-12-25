@@ -7,6 +7,7 @@
  * del proceso, que sobreviven entre sesiones).
  */
 import {esc, color, nivel, numero} from './util.js';
+import {restante, prepararSonido, sonar, mantenerPantalla} from './cronometro.js';
 
 /**
  * Campos obligatorios de cada tipo de paso. Es la fuente unica que usa el
@@ -55,7 +56,7 @@ export const GLOSARIO_TIPOS = {
   info: 'Un texto que explica el ejercicio o la idea del paso. No pide respuesta.',
   texto: 'Una pregunta que se responde con un texto libre.',
   lista: 'Una cantidad fija de renglones para completar (por ejemplo, cosas que la persona aprecia).',
-  temporizador: 'Una pausa con reloj para quedarse con una sensación o una imagen. Se inicia y se pausa a mano.',
+  temporizador: 'Una pausa con reloj para quedarse con una sensación o una imagen. Se inicia y se pausa a mano, se puede alargar de a un minuto y suena suave al terminar.',
   rueda: 'Doce frases alrededor de una idea central escrita antes, como las horas de un reloj. Cada frase completada pinta un sector.',
   calificar: 'La persona escribe pensamientos y califica cada uno como mejor, igual o peor que al empezar.',
   porques: 'Pares de deseo y su porqué, para enfocar la atención en lo que se quiere.',
@@ -86,10 +87,35 @@ const CALIFICACIONES = {mejor: 'Mejor', igual: 'Igual', peor: 'Peor'};
 
 let tick = null;
 
+/** Hora de fin (ms) del temporizador en curso. */
+let finEn = 0;
+
 /** Detiene el temporizador en curso, si lo hay. */
 export function detenerTimer() {
   clearInterval(tick);
   tick = null;
+  mantenerPantalla(false);
+}
+
+/**
+ * Pone a correr el temporizador desde s.timer segundos. Al llegar a cero suena
+ * el aviso. Solo toca el reloj y su boton, para no perder el resto de la pantalla.
+ */
+function arrancarTimer(s) {
+  detenerTimer();
+  prepararSonido();
+  mantenerPantalla(true);
+  finEn = Date.now() + s.timer * 1000;
+  tick = setInterval(() => {
+    s.timer = restante(finEn, Date.now());
+    const el = document.getElementById('timer');
+    if (el) el.textContent = s.timer <= 0 ? 'Listo' : reloj(s.timer);
+    if (s.timer > 0) return;
+    detenerTimer();
+    sonar();
+    const bt = document.querySelector('[data-timer]');
+    if (bt) bt.textContent = 'Iniciar';
+  }, 250);
 }
 
 /**
@@ -205,7 +231,7 @@ const RENDER = {
   temporizador: (p, s) => {
     const rest = s.timer ?? p.segundos;
     return `<div class="card info">${esc(p.texto)}</div><div class="timer" id="timer">${rest <= 0 ? 'Listo' : reloj(rest)}</div>
-      <div class="fila"><button data-timer>${tick ? 'Pausar' : 'Iniciar'}</button></div>`;
+      <div class="fila"><button data-timer>${tick ? 'Pausar' : 'Iniciar'}</button><button data-mas-minuto>+1 min</button></div>`;
   },
 
   rueda: (p, s) => {
@@ -295,7 +321,7 @@ const RENDER = {
   },
 
   reevaluar: (p, s, ctx) => `<h2>¿Cómo te sentís ahora sobre el tema?</h2>
-    <p class="mut small">Empezaste en ${s.inicio}. Elegí con honestidad: no subir también es información.</p>` + botonesEscala(ctx.cat, 1, 22, 'data-fin', null)
+    <p class="mut small">Empezaste en ${s.inicio}. Elegí con honestidad: no subir también es información. Al marcar la emoción, la sesión queda registrada en el historial.</p>` + botonesEscala(ctx.cat, 1, 22, 'data-fin', null)
 };
 
 /**
@@ -427,16 +453,15 @@ export async function manejarClick(d, s, paso, ctx) {
   if (d.timer !== undefined) {
     if (tick) { detenerTimer(); ctx.render(); return true; }
     if (s.timer == null || s.timer <= 0) s.timer = paso.segundos;
-    tick = setInterval(() => {
-      s.timer--;
-      const el = document.getElementById('timer');
-      if (el) el.textContent = s.timer <= 0 ? 'Listo' : reloj(s.timer);
-      if (s.timer <= 0) {
-        detenerTimer();
-        const bt = document.querySelector('[data-timer]');
-        if (bt) bt.textContent = 'Iniciar';
-      }
-    }, 1000);
+    arrancarTimer(s);
+    ctx.render();
+    return true;
+  }
+  if (d.masMinuto !== undefined) {
+    // Antes de iniciar o en pausa solo suma; corriendo o ya terminado, sigue contando.
+    const seguir = tick || s.timer === 0;
+    s.timer = (s.timer ?? paso.segundos) + 60;
+    if (seguir) arrancarTimer(s);
     ctx.render();
     return true;
   }

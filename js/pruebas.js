@@ -5,11 +5,13 @@
  * Cada prueba muestra [OK] o [ERROR] con el detalle de lo esperado y lo obtenido.
  * Usan el catalogo real (data/catalogo.json), asi que tambien verifican los datos.
  */
-import {recomendar, ultimoPeor, fuePeor, siguienteProceso, efectividad} from './recomendador.js';
+import {recomendar, ultimoPeor, fuePeor, siguienteProceso, efectividad, claveTema, historialDelTema, temasParecidos} from './recomendador.js';
 import {preguntaAcotar, responderAcotar, secuenciaAcotar, describirPaso, DESCRIPCION_TIPOS, GLOSARIO_TIPOS, ESPECIFICACION_TIPOS} from './motor.js';
 import {contextoDe, dondeTexto, nuevoComentario, textoParaEnviar} from './revision.js';
 import {validarCatalogo} from './catalogo.js';
-import {vCatalogo, vRevision, formComentario} from './vistas.js';
+import {vCatalogo, vRevision, formComentario, vInicio, vResultado, vHistorial, vSesion} from './vistas.js';
+import {accionAtras} from './navegacion.js';
+import {restante} from './cronometro.js';
 
 const resultados = [];
 
@@ -157,6 +159,40 @@ function correr(cat) {
     igual('vistas: revision cuenta solo los nuevos', r1.includes('Enviar comentarios (1 nuevo)'), true);
     igual('vistas: revision muestra los dos comentarios', (r1.match(/data-borrar-comentario=/g) || []).length, 2);
     igual('vistas: el formulario ofrece los tres tipos', (formComentario('Ahora').match(/name="tipo"/g) || []).length, 3);
+  });
+
+  // Ajustes de la prueba en el celular (2026-12-25).
+  prueba('temas: mismo tema y temas parecidos', () => {
+    const s = [ses('rueda', 12, 10, 'Trabajo'), ses('rueda', 12, 11, 'La plata'), ses('rueda', 10, 9, ' trabajo ')];
+    igual('claveTema: sin mayusculas, acentos ni espacios de mas', claveTema('  Mi  Relación '), 'mi relacion');
+    igual('historialDelTema: junta las variantes', [historialDelTema(s, 'TRABAJO').n, historialDelTema(s, 'trabajo').ultima.fin], [2, 9]);
+    igual('historialDelTema: tema vacio o nuevo -> null', [historialDelTema([ses('rueda', 1, 1, '')], ''), historialDelTema(s, 'empleo')], [null, null]);
+    igual('temasParecidos: empleo sugiere trabajo, una sola vez', temasParecidos(s, 'mi empleo', cat.etiquetas).map(claveTema), ['trabajo']);
+    igual('temasParecidos: no se sugiere a si mismo ni sin coincidencia', [temasParecidos(s, 'Trabajo', cat.etiquetas), temasParecidos(s, 'mudanza', cat.etiquetas)], [[], []]);
+  });
+
+  prueba('flecha atras y cronometro', () => {
+    const a = (vista, x) => accionAtras({vista, ses: x || null});
+    igual('atras: segun la pantalla', [a('inicio'), a('historial'), a('resultado'), a('inicio', {paso: 0}), a('inicio', {paso: 2}), a('inicio', {paso: 2, discontinuar: true})],
+      ['avisarSalida', 'inicio', 'inicio', 'salirSesion', 'pasoAnterior', 'seguirProceso']);
+    igual('cronometro: segundos restantes, nunca negativos', [restante(61000, 1000), restante(1500, 1000), restante(1000, 9000)], [60, 1, 0]);
+  });
+
+  prueba('vistas: ajustes de la prueba en el celular', () => {
+    const s = [{...ses('rueda', 12, 13, 'Trabajo'), fecha: 'f1'}, {...ses('rueda', 12, 10, 'trabajo'), fecha: 'f2'}];
+    const d = {cat, base: cat, sesiones: s, comentarios: [], aviso: ''};
+    const ini = vInicio({tema: 'empleo', nivel: 12, verTodos: false}, d);
+    const delTema = recomendar(12, {cat, sesiones: s, tema: 'empleo'}).filter(r => r.f.tema).map(r => `#${r.p.numero}`).join(', ');
+    igual('vistas: Ahora nombra todos los procesos del tema', delTema !== '' && ini.includes(`<b>${delTema}</b>`), true);
+    igual('vistas: Ahora sugiere el tema parecido', ini.includes('data-tema-usar="trabajo"'), true);
+    igual('vistas: Ahora avisa que el tema ya tiene historial', vInicio({tema: 'TRABAJO', nivel: null}, d).includes('ya tiene 2 sesiones'), true);
+    igual('vistas: el historial junta "Trabajo" y "trabajo"', (vHistorial({}, d).match(/class="hist"/g) || []).length, 1);
+    const res = vResultado({res: s[0]}, d);
+    igual('vistas: el resultado confirma el registro y sugiere consultar', [res.includes('Sesión registrada en el historial'), res.includes('terapeuta')], [true, true]);
+    const p = cat.procesos.find(x => x.pasos.some(y => y.tipo === 'temporizador'));
+    const paso = p.pasos.findIndex(y => y.tipo === 'temporizador');
+    const hs = vSesion({tema: '', ses: {proceso: p.id, paso, inicio: p.min, actual: p.min, dia: 1, resp: {}, tmp: {}, reg: {}}}, d);
+    igual('vistas: la sesion muestra el numero y "+1 min"', [hs.includes(`<h1>#${p.numero} `), hs.includes('data-mas-minuto')], [true, true]);
   });
 }
 

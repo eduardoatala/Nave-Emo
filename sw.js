@@ -9,7 +9,7 @@
  * (por ejemplo, si se agrega un archivo), subir VERSION: al activarse, la version
  * nueva borra los caches anteriores.
  */
-const VERSION = 'nave-emo-v2';
+const VERSION = 'nave-emo-v3';
 
 /** Archivos que se precargan para que la app abra sin conexion desde el primer uso. */
 const ARCHIVOS = [
@@ -25,7 +25,9 @@ const ARCHIVOS = [
   'js/app.js',
   'js/almacen.js',
   'js/catalogo.js',
+  'js/cronometro.js',
   'js/motor.js',
+  'js/navegacion.js',
   'js/recomendador.js',
   'js/revision.js',
   'js/util.js',

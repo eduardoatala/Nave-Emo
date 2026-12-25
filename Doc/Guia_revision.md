@@ -15,7 +15,8 @@ Si publicamos cambios mientras revisás, llegan solos: la próxima vez que la ab
 1. **Catálogo → "Cómo está armado".** Es la descripción del método tal como lo cargamos: la escala, los procesos, los pasos, cómo se recomienda y qué pasa si la persona se siente peor. Más abajo están los 22 procesos, cada uno con su rango, cuándo usarlo, la fuente y los pasos.
 2. **Ahora.** Escribí un tema (real o inventado), elegí un nivel y mirá qué procesos se ofrecen y en qué orden. La app ofrece primero los de número más bajo, como indica el libro (Original, p. 65-66).
 3. **Hacé uno o dos procesos completos.** En cada paso aparece la pregunta "¿me siento igual o mejor que al empezar?". Probá también responder **Peor**: la app propone dejar el proceso y pasar al siguiente de número mayor (Original, p. 66).
-4. **Historial.** Muestra qué procesos le funcionan a la persona y las sesiones por tema.
+4. **Registro.** La sesión se registra recién al marcar la emoción final; mientras tanto, arriba dice "Sesión en curso". Los procesos con reloj avisan con un sonido suave (usa el volumen multimedia) y se pueden alargar con "+1 min".
+5. **Historial.** Muestra qué procesos le funcionan a la persona y las sesiones por tema.
 
 ## 3. Cómo comentar
 - El botón **Comentar** (abajo a la derecha) está en todas las pantallas, también en medio de un proceso, y no hace perder lo escrito.
@@ -26,6 +27,8 @@ Si publicamos cambios mientras revisás, llegan solos: la próxima vez que la ab
 
 ## 4. Temas en los que tu opinión es clave
 - **Orden y criterio de cambio.** Los procesos van de menor a mayor número, sentirse "igual" cuenta como éxito y "peor" lleva al siguiente de número mayor. ¿Es una lectura adecuada del libro?
+- **Bajada leve.** Hoy, terminar aunque sea un escalón más abajo cuenta como "peor" y la app sugiere el siguiente proceso de número mayor. Pero un proceso puede despertar una emoción algo más baja sin que sea un retroceso. ¿Desde cuántos escalones lo considerarías "peor"? ¿Está bien dejar la elección a la persona y sugerirle consultar a su terapeuta?
+- **Temas parecidos.** Si la persona escribe "empleo" y ya usó "trabajo", la app le ofrece continuar en ese tema, pero no los une sola. ¿Es adecuado?
 - **Rango de cada proceso.** Si un proceso no parece adecuado para los niveles en que se ofrece.
 - **Resultados adversos.** Las sesiones que la persona deja por sentirse peor se muestran aparte del promedio de lo que le funciona. ¿Es una buena forma de mostrarlo?
 - **Aviso de bienestar.** Si la persona marca el nivel 22, o lo marca seguido, la app sugiere hablar con alguien de confianza o con un profesional, y llamar al 911 en una emergencia. ¿Alcanza? ¿Cambiarías el texto o el criterio?

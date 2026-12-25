@@ -82,6 +82,17 @@ Decision del usuario: entregar a la psicologa la version funcional de la fase 2 
 - **Pendiente con OK del usuario:** revisar que el repo no tenga datos personales, pasar `claude_dev` a `main`, hacer publico el repo y activar Pages.
 - **Pruebas:** `pruebas.html` (catalogo legible, comentarios y vistas nuevas) y casos manuales R1 a R10 y S1 a S5 de `Doc/Pruebas_manuales.md`.
 
+### Ajustes de la prueba en el celular (2026-12-25)
+El usuario probo la version publicada y mando 9 comentarios. Se resolvieron antes de dar acceso a la psicologa:
+- **Recomendacion:** se mantiene el orden por numero; arriba de la lista se explica y se nombran los procesos del tema, aunque esten ocultos. El numero va delante del nombre en toda la app. Las marcas se actualizan al cambiar el tema con un nivel ya elegido (antes no).
+- **Temas (adelanta parte de la fase 3, sin migrar datos):** se comparan por `clave`, se avisa cuando el tema ya tiene historial y se sugieren los parecidos por etiqueta del catalogo. Decision del usuario: la app sugiere y la persona elige; no se unen solos.
+- **Cronometro:** sonido suave al terminar y boton "+1 min" antes, durante y al terminar (decision del usuario).
+- **Salida accidental:** flecha atras propia, sin "deslizar para refrescar" y confirmacion al recargar con una sesion en curso.
+- **Sesion en curso:** banda fija en el encabezado y confirmacion de registro en el resultado.
+- **Bajada leve:** se mantiene la regla (nivel final mayor que el inicial es "peor") y cambia el texto: la persona elige, con la sugerencia de consultar al terapeuta. El criterio queda como pregunta para la psicologa.
+
+Para despues: temas con estado activo o inactivo (fase 3); unir o renombrar temas (fase 4).
+
 ## Fase 3 - Almacenamiento y respaldo (base del modo admin)
 - `js/almacen.js`:
   - Pasa a IndexedDB sin cambiar la interfaz y migra una sola vez desde localStorage (`egn.sesiones`, `egn.catalogo`, `egn.registros` y `egn.comentarios`, de la version de revision: los comentarios de la psicologa no se pueden perder).

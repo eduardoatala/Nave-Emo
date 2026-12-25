@@ -1,83 +1,64 @@
 # HANDOFF - Resumen Tecnico de Sesion
-**Fecha:** 2026-12-24 (EDUARDO-UN2, trabajo)
+**Fecha:** 2026-12-25 (PAPITOPC, casa)
 **Rama:** claude_dev
-**Sesion:** 4 - fase 2 implementada y probada; diseno del usuario auditor para las fases 3 y 4; F5 en VS Code; plugin `sesion` 0.3.0 (sesion cerrada)
+**Sesion:** 5 - version de revision para la psicologa publicada en `main` (sesion abierta; contexto limpiado, falta `/sesion:cerrar`)
 
 ## Objetivo
-Alinear la app con el libro original para la revision de una psicologa conductual. En esta sesion se implemento la fase 2 y se definio, antes de la fase 3, como se mantienen los datos del usuario (usuario emocional y usuario auditor).
+Alinear la app con el libro original para la revision de una psicologa conductual. En esta sesion se decidio adelantar a la psicologa la version funcional (fase 2) como "version de revision", para que la use y mande dudas y ajustes antes de las fases 3 y 4.
 
 ## Estado actual
-- **Hecho (sesiones anteriores):** catalogo de 22 procesos verificado contra cuaderno y original, app en modulos ES, fase 1 (cotejo, `validar_catalogo.py`, `extraer_pdf.py`), libros en `datos/` fuera de git, respaldo cifrado configurado.
+- **Hecho (sesiones anteriores):** catalogo v3 de 22 procesos verificado contra cuaderno y original, app en modulos ES, fases 1 y 2 completas y probadas, diseno del usuario auditor para las fases 3 y 4, F5 en VS Code.
 - **Hecho (esta sesion):**
-  - Cotejo confirmado por el usuario (D-14, D-15, D-16).
-  - **Fase 2 completa y probada por el usuario:**
-    - Catalogo v3 con `cuando` en los 22 procesos, el paso `acotar` y la cadena de alivio en el #22.
-    - Recomendador ascendente, `siguienteProceso`, control "igual o mejor" y sesiones `discontinuadas`.
-    - `pruebas.html` todo [OK] y casos manuales A1-A9, B1-B4, C1-C3, D1-D4, E1-E2 sin inconsistencias.
-    - Decisiones P1-P3 resueltas e implementadas.
-  - **Diseno pre fase 3 (usuario emocional y usuario auditor):** decidido y documentado en `Doc/Plan_fidelidad_admin_docs.md` (fases 3 y 4). La conversacion completa esta en `Extras/Nuevas consideraciones pre Fase 3.md`.
-  - **F5 en VS Code:** `.vscode/tasks.json`, `.vscode/launch.json` y `herramientas/servidor_local.py`. **Sin probar todavia** (ver "Proximo paso").
-  - **Plugin `sesion` 0.3.0** (repo `C:\PIA\claude-plugins`, commit `cc19625`, subido): la tabla de costos ya no registra porcentajes del plan.
-- **Observacion del usuario:** la logica funciona, pero el proceso necesita una mirada profesional; se afina con la auditoria de la psicologa.
+  - Inicio en casa: RAR del trabajo restaurado (libros en `datos/` [OK]), `.vscode/` adoptado sin cambios, plugin `sesion` actualizado a `cc19625` en `C:\PIA\claude-plugins`. F5 probado por el usuario (T1-T3 [OK]).
+  - **Version de revision** (commit `69acac0`, en `claude_dev` y en `main`, ambas subidas):
+    - Comentarios en la app: boton flotante "Comentar" en todas las pantallas (tambien en sesion, sin perder lo escrito), con tipo (duda, ajuste de forma, ajuste estructural), texto y contexto automatico (pantalla, proceso, paso, nivel). Pestaña "Revision": lista, "Enviar comentarios" (menu de compartir del celular o portapapeles; marca los enviados), "Reenviar todos", borrar.
+    - Catalogo de solo lectura y legible: "Como esta armado", escala con nombre original, ficha por proceso (rango, cuando, fuente, pasos descriptos en castellano, "Comentar este proceso") y glosario de tipos de paso. Se quito el editor de JSON (vuelve en la fase 4). Si el dispositivo tiene un catalogo editado, ofrece volver al publicado.
+    - PWA: `manifest.webmanifest` ("Navegador Emocional", corto "Nave-Emo"), iconos en `icons/`, `sw.js` (primero la red con `cache: 'no-cache'`, `VERSION = 'nave-emo-v2'`), Figtree en `fonts/` con `OFL.txt`. Banda "Version de revision".
+    - `Doc/Guia_revision.md` para la psicologa.
+  - Pruebas: `pruebas.html` 76 [OK] (corrido en Edge headless con `temp/test_temp_edge.py`); el usuario probo R1-R7, S1 y S2 [OK].
+  - Bug de cache resuelto: Edge mezclaba `app.js` nuevo con `almacen.js` viejo ("listarComentarios is not a function"). Se corrigio en `servidor_local.py` (modo `servir` con `Cache-Control: no-cache`) y en `sw.js`.
+- **Ajustes de la prueba en el celular (2026-12-25, sin commit):** el repo ya es publico y la app anda en el celular del usuario. Se resolvieron sus 9 comentarios mas el refresco accidental; detalle en `Doc/Plan_fidelidad_admin_docs.md` ("Ajustes de la prueba en el celular"). Nuevos `js/cronometro.js` y `js/navegacion.js`; `sw.js` en `nave-emo-v3`. `pruebas.html` 89 [OK] y recorrido con toques reales en Edge headless [OK] (`temp/test_temp_flujo.py`). Falta commit, publicar en `main` con OK del usuario y probar T1-T8 en el celular.
 - **Falta:**
-  - Probar F5 (casos T1-T3 abajo).
-  - Auditoria de la psicologa (incluye P2, D-9/D-11 y ahora el rol del auditor, criterios de anulacion y reinicio por ciclos).
-  - Fases 3 a 6.
+  - Probar en el celular R8-R10 y S3-S5 con https://eduardoatala.github.io/Nave-Emo/
+  - Pasarle a la psicologa la URL y la guia (https://github.com/eduardoatala/Nave-Emo/blob/main/Doc/Guia_revision.md).
+  - Fases 3 a 6, segun lo que devuelva la psicologa.
 
 ## Archivos creados o modificados en esta sesion
-- Fase 2 (detalle en git): `data/catalogo.json` (v3), `js/motor.js` (`acotar`), `js/recomendador.js` (reescrito), `js/vistas.js`, `js/app.js`, `js/catalogo.js`, `herramientas/validar_catalogo.py` (v3), nuevos `pruebas.html` y `js/pruebas.js`.
-- `herramientas/servidor_local.py` (nuevo): `iniciar` levanta `http.server` en el 8000 desacoplado, guarda el PID en `temp/servidor_local.pid`, espera a que responda y termina; reutiliza un servidor de la app ya abierto. `detener` cierra solo el que lanzo. Se paso a este enfoque porque la tarea de fondo con `problemMatcher` no le avisaba a F5 que estaba lista (cartel "has not exited and doesn't have a problemMatcher").
-- `.vscode/tasks.json` y `.vscode/launch.json` (fuera de git; viajan en el RAR como referencia): tareas `servidor-local` y `detener-servidor`; F5 en Edge (app y `pruebas.html`), con `postDebugTask` que detiene el servidor.
-- Doc:
-  - `Plan_fidelidad_admin_docs.md`: decision del usuario auditor; fase 3 con el esquema de temas, ciclos, anulacion y `sesionesVigentes`; fase 4 con el area "Paciente".
-  - `README.md`: F5 y `servidor_local.py`.
-  - `Pruebas_manuales.md` (nuevo) y `Cotejo_original.md` (D-14 a D-17).
-- `Extras/Nuevas consideraciones pre Fase 3.md` y `Extras/Celu Apps posibles e implementación.md`: notas del usuario.
-- `temp/test_temp_costos.py`: prueba del script de costos del plugin sobre una copia de la tabla.
-- Fuera del repo: memoria `uso-del-plan`.
+- Nuevos: `js/revision.js` (funciones puras de comentarios: `contextoDe`, `dondeTexto`, `nuevoComentario`, `textoParaEnviar`), `manifest.webmanifest`, `sw.js`, `icons/` (3 PNG), `fonts/figtree-latin.woff2` y `fonts/OFL.txt`, `herramientas/generar_iconos.py` (Pillow), `Doc/Guia_revision.md`.
+- `index.html`: titulo, manifiesto, banda, pestaña "Revision", boton "Comentar", `<dialog>` y `#toast` fuera de `#app`; sin Google Fonts.
+- `css/app.css`: `@font-face` local; estilos de catalogo legible, banda, boton flotante, dialogo y toast.
+- `js/app.js`: dialogo de comentarios, envio, borrado, vista `revision`, registro del service worker; se quitaron los handlers de guardar/copiar JSON del catalogo (queda `catReset`).
+- `js/vistas.js`: `vCatalogo` reescrita (lectura), `vRevision`, `formComentario`, `URL_GUIA`.
+- `js/motor.js`: `DESCRIPCION_TIPOS`, `GLOSARIO_TIPOS` y `describirPaso` (un tipo de paso nuevo se agrega en estos y en `ESPECIFICACION_TIPOS`).
+- `js/almacen.js`: clave `egn.comentarios` (`listarComentarios`, `guardarComentario`, `guardarComentarios`) y comentarios en `exportar`.
+- `js/catalogo.js`: comentario de cabecera y aviso de version sin "editarlo en Catalogo".
+- `js/pruebas.js`: pruebas de catalogo legible, comentarios y vistas nuevas.
+- `herramientas/servidor_local.py`: modo `servir` sin cache.
+- Doc: `README.md`, `Plan_fidelidad_admin_docs.md` (seccion "Version de revision"; la fase 3 migra tambien `egn.comentarios`), `Pruebas_manuales.md` (R1-R10, S1-S5).
+- `Extras/PEDIDO_claude_code.md`: borrado por el usuario (ya no hacia falta).
+- Fuera de git: `temp/descargar_fuente.py`, `temp/test_temp_edge.py`, `temp/leer_docx.py`, `temp/mensaje_commit.txt`.
 
 ## Decisiones tecnicas vigentes
-- **Forma de trabajo con el usuario** (registrada en memoria):
-  - Es analista y disenador de sistemas, no programa JS y orquesta con IA. No pedirle codigo (nada de TODO(human)).
-  - Consultarle toda decision ambigua del metodo, con opciones, pros y contras. Las decisiones de oportunidad del desarrollo las toma Claude.
-  - Darle sets de prueba cuando se implementa logica ambigua.
-  - Usa el plan en paralelo (varios proyectos, chat, Claude in Chrome): no pedirle `/usage`.
-- **Datos del usuario:** no van al repo. Quedan en el dispositivo: hoy localStorage, con claves `egn.*` y solo en `js/almacen.js`; en la fase 3, IndexedDB. Cada origen (navegador, puerto, celular, GitHub Pages, el Edge de F5) tiene su propio historial.
-- **Sesion guardada (hoy):** `{id, fecha, tema, proceso, inicio, fin, resp, estado: 'completa'|'discontinuada', controles, inicioElegido?, fueraDeRango?}`.
-- **Usuario auditor (usuario, 2026-12-24), a implementar en las fases 3 y 4:**
-  - El auditor marca y no borra; el borrado fisico solo por error de uso, con doble confirmacion y registro.
-  - Temas: texto libre con sugerencias; cada tema se crea al usarlo, tiene su propio analisis emocional (Original, p. 42 y p. 56) y puede pasar a inactivo. Las sesiones guardan `temaId`; la migracion agrupa por nombre normalizado (corrige la inconsistencia de mayusculas entre historial y `ultimoPeor`).
-  - Ciclos: uno solo activo; reiniciar el metodo abre uno nuevo y los anteriores se consultan.
-  - Anulacion: `revision: {fecha, motivo}`, sin tocar `estado`.
-  - `sesionesVigentes` (ciclo activo, sin anular) es lo unico que recibe el recomendador.
-  - Dos PIN con el mismo mecanismo: "Metodo" (psicologa) y "Paciente" (terapeuta). El registro del area Paciente es privado: no se exporta como ajuste ni llega al repo.
-- **Recomendacion (Original, p. 65-66):** aplicables de menor a mayor numero; "peor" = fin > inicio o discontinuada; "igual" es exito.
-- **Fase 2 y P1-P3:** como quedaron en `Doc/Plan_fidelidad_admin_docs.md` y `Doc/Pruebas_manuales.md`.
-- **Fuentes:** el original es la fuente primaria y el cuaderno la secundaria. Referencias en castellano, "Original, p. N". Solo parafrasis.
-- **Publicacion:** se adelanta GitHub Pages (repo publico, sin los libros).
-- **D-9 y D-11:** quedan como en el libro, con aviso, hasta que opine la psicologa.
-- **Respaldo cifrado:** en `J:/Mi unidad/Nave-Emo_sesiones`, clave en `NAVEEMO_RAR_CLAVE`. Lleva `datos/`, `.env` y `.vscode/` (solo referencia).
-- **Costos:** el plugin registra tokens y costo equivalente API; la tabla vieja con porcentajes se conserva y el proximo cierre abre una nueva debajo.
+- **Forma de trabajo con el usuario** (en memoria): analista y disenador, no programa JS; no pedirle codigo; consultarle decisiones ambiguas del metodo con opciones; darle sets de prueba; no pedirle `/usage`.
+- **Version de revision (usuario, 2026-12-24):** se entrega antes de las fases 3 y 4. Comentarios con boton en la app (eleccion del usuario frente a planilla de Google o CSV). Catalogo de solo lectura, legible para la psicologa y con descripcion funcional de la estructura. Nombre "Navegador Emocional".
+- **Ramas:** `main` se creo en esta sesion desde `claude_dev` y es la que publica GitHub Pages. Se trabaja en `claude_dev`; para publicar se adelanta `main` a `claude_dev` con OK del usuario.
+- **Cache:** el service worker revalida siempre con el servidor; para forzar una precarga nueva se sube `VERSION` en `sw.js`. En local usar `servidor_local.py` (no `python -m http.server`, que no manda `no-cache`).
+- **Privacidad del repo publico:** revisado. Sin secretos ni libros en el historial. Quedan a la vista el email en los commits, nombres de los PCs, la ruta de Drive y el nombre de la variable de la clave (no su valor); el usuario lo sabe.
+- **Datos del usuario:** en el dispositivo (localStorage `egn.*`, solo en `js/almacen.js`); fase 3: IndexedDB con temas, ciclos, anulacion y `sesionesVigentes`.
+- **Usuario auditor, recomendacion, fuentes, D-9/D-11, respaldo y costos:** sin cambios respecto de la sesion 4 (ver `Doc/Plan_fidelidad_admin_docs.md` y `Extras/HANDOFF.261224-1254.md`).
 
 ## Proximo paso
-1. Probar F5 (en casa, despues de adoptar `.vscode/`):
-   - T1: F5 -> "Nave-Emo (app)": sin cartel, abre Edge con la app.
-   - T2: Shift+F5 y abrir http://localhost:8000 en el navegador: no carga (servidor detenido).
-   - T3: servidor a mano (`uv run --no-project python -m http.server 8000`), F5 y Shift+F5: abre sin cartel y la terminal sigue sirviendo.
-   - Si Edge dice "no se puede acceder", Windows cierra el servidor con la terminal de la tarea: revisar las banderas de `lanzar()` en `servidor_local.py`.
-2. Elegir con el usuario: fase 3 (IndexedDB con el esquema nuevo) o material para la auditoria de la psicologa.
+1. Commit de los ajustes y, con OK del usuario, adelantar `main` a `claude_dev`.
+2. Probar en el celular T1-T8 (y R8-R10, S3-S5 si falta alguno) de `Doc/Pruebas_manuales.md`.
+3. Pasarle a la psicologa la URL y la guia.
+4. **Antes de `/sesion:cerrar`: reiniciar VS Code**, porque esta sesion no hereda `NAVEEMO_RAR_CLAVE` (definida con `setx` despues de abrir VS Code) y el cierre la necesita para armar el RAR.
 
 ## Avisos para el otro PC
 Tareas manuales que un PC deja al otro (se arrastran hasta resolverse; ver /sesion:iniciar).
-- Casa (PAPITOPC):
-  - Definir `setx NAVEEMO_RAR_CLAVE "<clave>"` con la misma clave que en el trabajo (aca ya esta definida).
-  - En el proximo /sesion:iniciar, restaurar el RAR del trabajo y verificar que los dos libros aparezcan en `datos/`.
-  - El repo de casa esta en `H:\PIA\Nave-Emo`.
-  - Nuevo en el trabajo (2026-12-24): `.vscode/tasks.json` y `.vscode/launch.json` para levantar la app con F5 (Edge con depurador; el servidor lo maneja `herramientas/servidor_local.py`, que va en git). Llegan en `temp/otro_pc/.vscode/`: copiarlos a `.vscode/` en casa (usan `${workspaceFolder}`, deberian servir sin cambios) y probar T1-T3.
-  - Plugin `sesion` 0.3.0 (2026-12-24): la tabla de costos ya no registra porcentajes del plan (solo tokens y costo equivalente API). En casa: `git pull` en `C:\PIA\claude-plugins` (commit `cc19625`, ya subido), actualizar la copia del plugin desde el dialogo de `/plugin` y, si existe, borrar `~/.claude/sesion/usage_log.jsonl`.
+- Trabajo (EDUARDO-UN2): despues del pull, existe la rama `main` (creada en casa). En el primer F5, recargar con Ctrl+Shift+R para descartar archivos viejos de la cache de Edge.
+- Casa (PAPITOPC): confirmar que la copia del plugin `sesion` se actualizo a 0.3.0 desde el dialogo de `/plugin` (el repo ya esta en `cc19625`).
 
 ## Observaciones sobre ultimas pruebas
-- `uv run --no-project python herramientas/validar_catalogo.py` (cierre 2026-12-24): todo en [OK] con el catalogo v3 (estructura, nombres D-14/D-15, rangos, titulos, paginas y escala contra el original).
-- Navegador (usuario, 2026-12-24): `pruebas.html` todo [OK]; casos manuales A1-A9, B1-B4, C1-C3, D1-D4 y E1-E2 sin inconsistencias.
-- `servidor_local.py` desde terminal: con servidor abierto lo reutiliza [OK]; `detener` sin PID [OK]; uso incorrecto [ERROR] con codigo 2. Arranque completo dentro de VS Code: sin probar.
-- `costos_sesion.py` 0.3.0 sobre copia de la tabla: tabla vieja intacta, tabla nueva de 14 columnas [OK].
+- `pruebas.html` en Edge headless (2026-12-24, servidor con `no-cache`): 76 [OK]; `index.html` dibuja la pantalla principal.
+- Usuario (2026-12-24): F5 T1-T3 [OK]; casos R1-R7, S1 y S2 [OK].
+- `validar_catalogo.py`: sin cambios en el catalogo en esta sesion (ultimo [OK] del 2026-12-24).
