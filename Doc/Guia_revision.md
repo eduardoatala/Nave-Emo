@@ -1,15 +1,15 @@
 # Guía de la versión de revisión - Navegador Emocional
 
-Esta app acompaña los 22 procesos de *Ask and It Is Given* (Esther y Jerry Hicks). La persona elige en la Escala de Guía Emocional el nivel que más se parece a lo que siente sobre un tema, recibe los procesos que corresponden a ese nivel, los hace paso a paso y registra cómo se siente al terminar.
+Esta app acompaña los 22 procesos de *Ask and It Is Given* ("Pide y se te dará" de Esther y Jerry Hicks). La persona elige en la Escala de Guía Emocional el nivel que más se parece a lo que siente sobre un tema, recibe los procesos que corresponden a ese nivel, los hace paso a paso y registra cómo se siente al terminar.
 
 Te pedimos que la uses como la usaría una persona y nos digas qué cambiarías: dudas, ajustes de forma (textos, nombres, orden de las pantallas) o ajustes estructurales (rangos, pasos, criterio de recomendación, avisos). Todo lo que la app dice del libro está parafraseado en castellano, con la página del original ("Original, p. N").
 
 ## 1. Abrirla e instalarla en el celular
-1. En Chrome, abrí **https://eduardoatala.github.io/Nave-Emo/**
-2. Menú (los tres puntos) → **Instalar app** o **Agregar a la pantalla principal**.
+1. Abrí **https://eduardoatala.github.io/Nave-Emo/**, el link que te pasamos al Whatsapp debería ser en Chrome.
+2. Menú (los tres puntos) → **Instalar y crear acceso directo** o **Instalar app** o **Agregar a la pantalla principal**. Elegir instalar si ofrece alternativas.
 3. Queda un ícono **Nave-Emo** (una escalera de colores). Se abre como cualquier app y, después del primer uso, también funciona sin conexión.
 
-Si publicamos cambios mientras revisás, llegan solos: la próxima vez que la abras con conexión ya vas a ver la versión nueva.
+Si publicamos cambios mientras revisás, llegan solos: la próxima vez que la abras con conexión ya vas a ver la versión nueva. Así puedes ir mandando tus ajustes mientras los consideramos e implementamos.
 
 ## 2. Recorrido sugerido
 1. **Catálogo → "Cómo está armado".** Es la descripción del método tal como lo cargamos: la escala, los procesos, los pasos, cómo se recomienda y qué pasa si la persona se siente peor. Más abajo están los 22 procesos, cada uno con su rango, cuándo usarlo, la fuente y los pasos.
