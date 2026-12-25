@@ -127,7 +127,12 @@ def servir() -> int:
             self.send_header("Cache-Control", "no-cache")
             super().end_headers()
 
-    with ThreadingHTTPServer(("", PUERTO), partial(SinCache, directory=str(RAIZ))) as servidor:
+    class Servidor(ThreadingHTTPServer):
+        """Con mas conexiones en espera: el navegador pide todos los modulos JS a la vez y, con
+        las 5 de fabrica, Windows rechaza algunas y la app queda en "Cargando..."."""
+        request_queue_size = 128
+
+    with Servidor(("", PUERTO), partial(SinCache, directory=str(RAIZ))) as servidor:
         servidor.serve_forever()
     return 0
 

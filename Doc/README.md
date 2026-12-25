@@ -42,7 +42,7 @@ Los modulos ES y el `fetch` del catalogo no funcionan abriendo el archivo con do
 `uv run --no-project python -m http.server 8000` y abrir http://localhost:8000
 
 Atajo en VS Code: F5 levanta el servidor y abre Edge con el depurador conectado. Al cortar la depuracion (Shift+F5) se detiene el servidor. Hay dos configuraciones: la app y `pruebas.html`. Usa `.vscode/tasks.json` y `.vscode/launch.json`, que llaman a `herramientas/servidor_local.py`:
-- `iniciar` levanta el servidor en segundo plano, espera a que responda y termina. Si ya hay un servidor de la app en el puerto 8000, lo reutiliza. El servidor (modo `servir`) es `http.server` con `Cache-Control: no-cache`, para que el navegador no mezcle modulos JS nuevos con otros viejos de su cache.
+- `iniciar` levanta el servidor en segundo plano, espera a que responda y termina. Si ya hay un servidor de la app en el puerto 8000, lo reutiliza. El servidor (modo `servir`) es `http.server` con `Cache-Control: no-cache`, para que el navegador no mezcle modulos JS nuevos con otros viejos de su cache, y con una cola de conexiones mas larga que la de fabrica (con 5, a veces rechazaba modulos y la app quedaba en "Cargando...").
 - `detener` cierra solo el servidor que levanto `iniciar`.
 - Tambien se puede usar desde la terminal: `uv run --no-project python herramientas/servidor_local.py iniciar` (o `detener`).
 
